@@ -6,7 +6,9 @@ import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.PickVisualMediaRequest
@@ -26,6 +28,20 @@ class SettingsActivity : ComponentActivity() {
             pickImage.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
         }
         findViewById<View>(R.id.set_wallpaper).setOnClickListener { openWallpaperPreview() }
+        findViewById<View>(R.id.enable_accessibility).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val status = SetupStatus.read(this)
+        findViewById<TextView>(R.id.wallpaper_status).setText(
+            if (status.wallpaperActive) R.string.wallpaper_on else R.string.wallpaper_off,
+        )
+        findViewById<TextView>(R.id.accessibility_status).setText(
+            if (status.accessibilityEnabled) R.string.accessibility_on else R.string.accessibility_off,
+        )
     }
 
     private fun saveImage(uri: Uri) {

@@ -8,4 +8,10 @@
     <string name="set_wallpaper">壁紙に設定</string>
     <string name="image_saved">画像を保存しました</string>
     <string name="image_failed">画像を読み込めませんでした</string>
+    <string name="enable_accessibility">ユーザー補助を開く</string>
+    <string name="wallpaper_on">壁紙: 設定済み</string>
+    <string name="wallpaper_off">壁紙: 未設定</string>
+    <string name="accessibility_on">ユーザー補助: 有効</string>
+    <string name="accessibility_off">ユーザー補助: 無効（スリープできません）</string>
+    <string name="accessibility_help">ユーザー補助の一覧から「ダブルタップスリープ」を選び、有効にしてください。有効にできないときは、アプリ情報の右上のメニューから「制限付き設定を許可」を選んでから、もう一度試してください。</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.doubletapsleep
 
+import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -37,6 +38,11 @@ class TapWallpaperService : WallpaperService() {
             if (visible && reloadIfChanged()) draw(surfaceHolder)
         }
 
+        /** 画像の明るさと色をOSへ伝える。ホームのアイコン名の文字色などに使われる。 */
+        override fun onComputeColors(): WallpaperColors =
+            image?.let { WallpaperColors.fromBitmap(it) }
+                ?: WallpaperColors(Color.valueOf(FALLBACK_COLOR), null, null)
+
         override fun onCommand(
             action: String?,
             x: Int,
@@ -59,6 +65,7 @@ class TapWallpaperService : WallpaperService() {
             if (modified == imageModified) return false
             image = store.load()
             imageModified = modified
+            notifyColorsChanged()
             return true
         }
 

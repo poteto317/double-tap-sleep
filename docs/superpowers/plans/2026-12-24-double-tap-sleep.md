@@ -45,7 +45,7 @@ emulator -avd <Android 14 の AVD 名>
 
 | ファイル | 役割 | 作成するTask |
 |---|---|---|
-| `TapWallpaperService.kt` | 壁紙の描画とタップ通知の受け取り | 1（3・4で変更） |
+| `TapWallpaperService.kt` | 壁紙の描画、タップ通知の受け取り、色の通知 | 1（3〜5で変更） |
 | `SettingsActivity.kt` | 設定画面 | 1（4・5で変更） |
 | `DoubleTapDetector.kt` | ダブルタップの判定 | 2 |
 | `LockAccessibilityService.kt` | 画面のロック | 3 |
@@ -1161,7 +1161,9 @@ git commit -m "feat: 選んだ画像を壁紙に表示する"
 - Create: `app/src/main/java/dev/doubletapsleep/SetupStatus.kt`
 - Modify: `app/src/main/res/layout/activity_settings.xml`
 - Modify: `app/src/main/res/values/strings.xml`
+- Modify: `app/src/main/res/values/themes.xml`
 - Modify: `app/src/main/java/dev/doubletapsleep/SettingsActivity.kt`
+- Modify: `app/src/main/java/dev/doubletapsleep/TapWallpaperService.kt`
 
 **Interfaces:**
 - Consumes: `TapWallpaperService`、`LockAccessibilityService`、`WallpaperImageStore.save(uri: Uri): Boolean`
@@ -1174,11 +1176,10 @@ git commit -m "feat: 選んだ画像を壁紙に表示する"
 ```kotlin
 package dev.doubletapsleep
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
-import android.view.accessibility.AccessibilityManager
+import android.provider.Settings
 
 /** ダブルタップでスリープするために必要な2つの設定の状態。 */
 data class SetupStatus(val wallpaperActive: Boolean, val accessibilityEnabled: Boolean) {
@@ -1194,11 +1195,15 @@ data class SetupStatus(val wallpaperActive: Boolean, val accessibilityEnabled: B
             return current.component == ComponentName(context, TapWallpaperService::class.java)
         }
 
+        // AccessibilityManager の一覧は接続済みのサービスしか含まず、有効にした直後は
+        // 「無効」に見える。そのため、ユーザーの設定値を直接読む。
         private fun isAccessibilityEnabled(context: Context): Boolean {
             val target = ComponentName(context, LockAccessibilityService::class.java)
-            return context.getSystemService(AccessibilityManager::class.java)
-                .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-                .any { ComponentName.unflattenFromString(it.id) == target }
+            val enabled = Settings.Secure.getString(
+                context.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
+            ) ?: return false
+            return enabled.split(':').any { ComponentName.unflattenFromString(it) == target }
         }
     }
 }
@@ -1286,6 +1291,17 @@ data class SetupStatus(val wallpaperActive: Boolean, val accessibilityEnabled: B
 </resources>
 ```
 
+`app/src/main/res/values/themes.xml`:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>
+```
+
 `app/src/main/java/dev/doubletapsleep/SettingsActivity.kt`:
 
 ```kotlin
@@ -1359,7 +1375,114 @@ class SettingsActivity : ComponentActivity() {
 }
 ```
 
-- [ ] **Step 3: ビルドとテストを実行する**
+- [ ] **Step 3: 画像の色をOSへ伝える**
+
+明るい画像でもホームのアイコン名を読めるようにする。次の内容に置き換える。
+
+`app/src/main/java/dev/doubletapsleep/TapWallpaperService.kt`:
+
+```kotlin
+package dev.doubletapsleep
+
+import android.app.WallpaperColors
+import android.app.WallpaperManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.os.Bundle
+import android.os.SystemClock
+import android.service.wallpaper.WallpaperService
+import android.util.Log
+import android.view.SurfaceHolder
+import android.view.ViewConfiguration
+
+class TapWallpaperService : WallpaperService() {
+
+    override fun onCreateEngine(): Engine = TapEngine()
+
+    private inner class TapEngine : Engine() {
+
+        private val detector = DoubleTapDetector(
+            timeoutMs = DOUBLE_TAP_TIMEOUT_MS,
+            slopPx = ViewConfiguration.get(this@TapWallpaperService).scaledDoubleTapSlop,
+        )
+        private val store = WallpaperImageStore(this@TapWallpaperService)
+        private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private var image: Bitmap? = null
+        private var imageModified = 0L
+
+        override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) {
+            reloadIfChanged()
+            draw(holder)
+        }
+
+        override fun onVisibilityChanged(visible: Boolean) {
+            if (visible && reloadIfChanged()) draw(surfaceHolder)
+        }
+
+        /** 画像の明るさと色をOSへ伝える。ホームのアイコン名の文字色などに使われる。 */
+        override fun onComputeColors(): WallpaperColors =
+            image?.let { WallpaperColors.fromBitmap(it) }
+                ?: WallpaperColors(Color.valueOf(FALLBACK_COLOR), null, null)
+
+        override fun onCommand(
+            action: String?,
+            x: Int,
+            y: Int,
+            z: Int,
+            extras: Bundle?,
+            resultRequested: Boolean,
+        ): Bundle? {
+            if (action == WallpaperManager.COMMAND_TAP && !isPreview &&
+                detector.onTap(x, y, SystemClock.uptimeMillis())
+            ) {
+                val locked = LockAccessibilityService.lockScreen()
+                Log.d(TAG, "double tap locked=$locked")
+            }
+            return super.onCommand(action, x, y, z, extras, resultRequested)
+        }
+
+        private fun reloadIfChanged(): Boolean {
+            val modified = store.lastModified()
+            if (modified == imageModified) return false
+            image = store.load()
+            imageModified = modified
+            notifyColorsChanged()
+            return true
+        }
+
+        private fun draw(holder: SurfaceHolder) {
+            if (!holder.surface.isValid) return
+            val canvas = holder.lockHardwareCanvas() ?: return
+            try {
+                canvas.drawColor(FALLBACK_COLOR)
+                image?.let { drawImage(canvas, it) }
+            } finally {
+                holder.unlockCanvasAndPost(canvas)
+            }
+        }
+
+        private fun drawImage(canvas: Canvas, bitmap: Bitmap) {
+            val crop = centerCrop(bitmap.width, bitmap.height, canvas.width, canvas.height)
+            val matrix = Matrix().apply {
+                setScale(crop.scale, crop.scale)
+                postTranslate(crop.dx, crop.dy)
+            }
+            canvas.drawBitmap(bitmap, matrix, paint)
+        }
+    }
+
+    private companion object {
+        const val TAG = "DoubleTapSleep"
+        const val DOUBLE_TAP_TIMEOUT_MS = 300L
+        val FALLBACK_COLOR = Color.rgb(27, 42, 65)
+    }
+}
+```
+
+- [ ] **Step 4: ビルドとテストを実行する**
 
 ```bash
 ./gradlew assembleDebug testDebugUnitTest lintDebug
@@ -1367,7 +1490,7 @@ class SettingsActivity : ComponentActivity() {
 
 Expected: `BUILD SUCCESSFUL`
 
-- [ ] **Step 4: 端末で確認する**
+- [ ] **Step 5: 端末で確認する**
 
 ```bash
 adb install -r app/build/outputs/apk/debug/app-debug.apk
@@ -1377,9 +1500,11 @@ adb shell am start -n dev.doubletapsleep/.SettingsActivity
 1. 別の壁紙に変え、ユーザー補助を無効にして開く: 「壁紙: 未設定」「ユーザー補助: 無効（スリープできません）」と出る
 2. 「壁紙に設定」から適用して戻る: 「壁紙: 設定済み」に変わる
 3. 「ユーザー補助を開く」から有効にして戻る: 「ユーザー補助: 有効」に変わる
-4. ライトとダークの両方で文字が読め、ボタンがシステムバーに重ならない
+4. ライトとダークの両方で文字が読め、ボタンと時計がシステムバーに重ならず読める
+5. 白っぽい画像を選ぶ: ホームのアイコン名が黒に変わり、読める
+6. APKを入れ直した直後に開く: ユーザー補助が有効なら「有効」と出る
 
-- [ ] **Step 5: コミットする**
+- [ ] **Step 6: コミットする**
 
 ```bash
 git add app/src
