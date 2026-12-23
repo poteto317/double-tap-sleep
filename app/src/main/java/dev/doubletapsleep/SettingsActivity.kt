@@ -4,19 +4,39 @@ import android.app.WallpaperManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
-import android.widget.Button
+import android.view.View
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import kotlin.concurrent.thread
 
 class SettingsActivity : ComponentActivity() {
 
+    private val pickImage = registerForActivityResult(PickVisualMedia()) { uri ->
+        if (uri != null) saveImage(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val button = Button(this).apply {
-            text = "壁紙に設定"
-            setOnClickListener { openWallpaperPreview() }
+        setContentView(R.layout.activity_settings)
+        findViewById<View>(R.id.pick_image).setOnClickListener {
+            pickImage.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
         }
-        setContentView(button)
+        findViewById<View>(R.id.set_wallpaper).setOnClickListener { openWallpaperPreview() }
+    }
+
+    private fun saveImage(uri: Uri) {
+        val store = WallpaperImageStore(applicationContext)
+        thread {
+            val saved = store.save(uri)
+            runOnUiThread {
+                val message = if (saved) R.string.image_saved else R.string.image_failed
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun openWallpaperPreview() {

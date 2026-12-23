@@ -4,4 +4,8 @@
     <string name="wallpaper_label">ダブルタップスリープ</string>
     <string name="accessibility_label">ダブルタップスリープ</string>
     <string name="accessibility_description">ホーム画面の空いている場所を2回タップしたときに、画面をロックするために使います。画面の内容は読み取りません。</string>
+    <string name="pick_image">画像を選ぶ</string>
+    <string name="set_wallpaper">壁紙に設定</string>
+    <string name="image_saved">画像を保存しました</string>
+    <string name="image_failed">画像を読み込めませんでした</string>
 </resources>

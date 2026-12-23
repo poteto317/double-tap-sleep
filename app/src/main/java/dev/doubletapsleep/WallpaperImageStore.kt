@@ -1,0 +1,59 @@
+package dev.doubletapsleep
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import java.io.File
+import java.io.IOException
+
+/** 壁紙画像をアプリ専用領域に1枚だけ保存する。 */
+class WallpaperImageStore(private val context: Context) {
+
+    private val file = File(context.filesDir, "wallpaper.jpg")
+
+    /** 保存済み画像の更新時刻。未保存なら 0。 */
+    fun lastModified(): Long = file.lastModified()
+
+    /** 保存済み画像を返す。未保存または破損なら null。 */
+    fun load(): Bitmap? = BitmapFactory.decodeFile(file.path)
+
+    /** 画像を縮小して保存する。失敗したら false を返し、以前の画像を残す。時間がかかるのでメインスレッドで呼ばない。 */
+    fun save(uri: Uri): Boolean {
+        val temp = File(context.filesDir, "wallpaper.tmp")
+        return try {
+            val bitmap = decode(uri)
+            val written = temp.outputStream().use {
+                bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
+            }
+            written && temp.renameTo(file)
+        } catch (e: IOException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        } finally {
+            temp.delete()
+        }
+    }
+
+    private fun decode(uri: Uri): Bitmap {
+        val source = ImageDecoder.createSource(context.contentResolver, uri)
+        return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val longSide = maxOf(info.size.width, info.size.height)
+            if (longSide > MAX_SIDE_PX) {
+                val ratio = MAX_SIDE_PX.toFloat() / longSide
+                decoder.setTargetSize(
+                    (info.size.width * ratio).toInt().coerceAtLeast(1),
+                    (info.size.height * ratio).toInt().coerceAtLeast(1),
+                )
+            }
+        }
+    }
+
+    private companion object {
+        const val MAX_SIDE_PX = 3200
+        const val JPEG_QUALITY = 95
+    }
+}
