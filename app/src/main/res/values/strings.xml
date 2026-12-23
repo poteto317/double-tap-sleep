@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">ダブルタップスリープ</string>
     <string name="wallpaper_label">ダブルタップスリープ</string>
+    <string name="accessibility_label">ダブルタップスリープ</string>
+    <string name="accessibility_description">ホーム画面の空いている場所を2回タップしたときに、画面をロックするために使います。画面の内容は読み取りません。</string>
 </resources>
