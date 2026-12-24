@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -21,9 +22,12 @@ class SettingsActivity : ComponentActivity() {
         if (uri != null) saveImage(uri)
     }
 
+    private val actionPicker by lazy { ActionPicker(this, ::showAction) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
+        findViewById<View>(R.id.pick_action).setOnClickListener { actionPicker.show() }
         findViewById<View>(R.id.pick_image).setOnClickListener {
             pickImage.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
         }
@@ -42,6 +46,12 @@ class SettingsActivity : ComponentActivity() {
         findViewById<TextView>(R.id.accessibility_status).setText(
             if (status.accessibilityEnabled) R.string.accessibility_on else R.string.accessibility_off,
         )
+        showAction()
+    }
+
+    private fun showAction() {
+        findViewById<Button>(R.id.pick_action).text =
+            getString(R.string.current_action, actionPicker.currentLabel())
     }
 
     private fun saveImage(uri: Uri) {

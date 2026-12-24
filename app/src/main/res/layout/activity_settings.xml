@@ -25,6 +25,11 @@
             android:textSize="18sp" />
 
         <Button
+            android:id="@+id/pick_action"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <Button
             android:id="@+id/pick_image"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

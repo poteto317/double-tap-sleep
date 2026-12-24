@@ -8,7 +8,15 @@
     <!-- 画面の自動回転の切り替えに使う -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
+    <!-- ユーザー補助が無効なときに、トーストで案内するために使う。通知は出さない -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- 「アプリを起動」の一覧に、ホーム画面から開けるアプリを出すため -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <package android:name="com.google.android.apps.bard" />
     </queries>
 
