@@ -4,10 +4,14 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
 
-/** 画面ロックだけを行う。イベントの購読も画面内容の取得もしない。 */
+/**
+ * 画面ロックなどOSが用意した操作と、テザリングの切り替えを行う。
+ * イベントは購読しない。画面の内容は [TetherSwitcher] の処理中だけ読む。
+ */
 class LockAccessibilityService : AccessibilityService() {
 
     private val message by lazy { MessageOverlay(this) }
+    private val tether by lazy { TetherSwitcher(this) }
 
     override fun onServiceConnected() {
         instance = this
@@ -26,6 +30,7 @@ class LockAccessibilityService : AccessibilityService() {
     private fun disconnect() {
         if (instance == this) {
             message.hide()
+            tether.cancel()
         }
         instance = null
     }
@@ -46,6 +51,13 @@ class LockAccessibilityService : AccessibilityService() {
         fun showMessage(message: Int): Boolean {
             val service = instance ?: return false
             service.message.show(message)
+            return true
+        }
+
+        /** テザリングを切り替える。サービスが無効なら false。 */
+        fun toggleTethering(onResult: (Boolean?) -> Unit): Boolean {
+            val service = instance ?: return false
+            service.tether.toggle(onResult)
             return true
         }
     }

@@ -3,7 +3,7 @@
     <string name="app_name">ダブルタップスリープ</string>
     <string name="wallpaper_label">ダブルタップスリープ</string>
     <string name="accessibility_label">ダブルタップスリープ</string>
-    <string name="accessibility_description">ホーム画面の空いている場所を2回タップしたときに、画面をロックするために使います。画面の内容は読み取りません。</string>
+    <string name="accessibility_description">ホーム画面の空いている場所を2回タップしたときに、画面のロック、スクリーンショットの撮影、選んだアプリの起動、テザリングの切り替えなどを行うために使います。画面の内容は、テザリングを切り替えるときに設定アプリのスイッチを押すためだけに読み取ります。その間は設定画面を隠すため、直前の画面の写しを一時的に表示します。写しは保存しません。</string>
     <string name="pick_image">画像を選ぶ</string>
     <string name="set_wallpaper">壁紙に設定</string>
     <string name="image_saved">画像を保存しました</string>
