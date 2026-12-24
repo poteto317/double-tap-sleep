@@ -5,7 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
 
-/** ダブルタップでスリープするために必要な2つの設定の状態。 */
+/** ダブルタップの動作に必要な2つの設定の状態。 */
 data class SetupStatus(val wallpaperActive: Boolean, val accessibilityEnabled: Boolean) {
 
     companion object {
