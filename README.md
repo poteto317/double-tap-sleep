@@ -47,3 +47,7 @@ export ANDROID_HOME="$HOME/Library/Android/sdk"
 有効にできないときは、アプリ情報の右上のメニューから「制限付き設定を許可」を選んでください。
 
 使うのをやめるときは、別の壁紙を設定してからアプリをアンインストールしてください。
+
+## ライセンス
+
+[MIT License](LICENSE)
