@@ -28,10 +28,9 @@ class LockAccessibilityService : AccessibilityService() {
     }
 
     private fun disconnect() {
-        if (instance == this) {
-            message.hide()
-            tether.cancel()
-        }
+        if (instance != this) return
+        message.hide()
+        tether.cancel()
         instance = null
     }
 
