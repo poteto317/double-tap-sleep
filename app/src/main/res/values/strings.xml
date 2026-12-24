@@ -23,4 +23,5 @@
     <string name="action_volume_panel">音量パネルを表示</string>
     <string name="action_auto_rotate">画面の自動回転のオン/オフ</string>
     <string name="action_tethering">テザリングのオン/オフ</string>
+    <string name="assistant_unavailable">端末の既定のアシスタントを Google にするか、Gemini アプリを入れてください</string>
 </resources>
