@@ -3,18 +3,19 @@ package dev.doubletapsleep
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
-import android.content.ComponentName
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import kotlin.concurrent.thread
 
-/** ダブルタップの動作と、起動するアプリを選ぶダイアログ。選び終わると [onChanged] を呼ぶ。 */
+/** ダブルタップの動作を選ぶダイアログ。選び終わると [onChanged] を呼ぶ。 */
 class ActionPicker(private val activity: Activity, private val onChanged: () -> Unit) {
 
     private val store = ActionStore(activity)
+    private val appPicker = AppPicker(activity) { app ->
+        store.app = app
+        save(DoubleTapAction.LAUNCH_APP)
+    }
 
     fun show() {
         val actions = DoubleTapAction.entries
@@ -34,14 +35,15 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
         val action = store.action
         val label = activity.getString(action.label)
         if (action != DoubleTapAction.LAUNCH_APP) return label
-        return "$label（${appLabel(store.app) ?: activity.getString(R.string.app_missing)}）"
+        val app = store.app?.let(appPicker::labelOf) ?: activity.getString(R.string.app_none)
+        return "$label（$app）"
     }
 
     private fun select(action: DoubleTapAction) {
         // アプリ起動は、アプリを選び終わるまで保存しない。
-        if (action == DoubleTapAction.LAUNCH_APP) return loadApps()
+        if (action == DoubleTapAction.LAUNCH_APP) return appPicker.show()
         save(action)
-        if (action == DoubleTapAction.AUTO_ROTATE && !Settings.System.canWrite(activity)) {
+        if (action == DoubleTapAction.AUTO_ROTATE && !AutoRotate(activity).isPermitted) {
             requestWriteSettings()
         }
     }
@@ -49,8 +51,12 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
     private fun save(action: DoubleTapAction) {
         store.action = action
         onChanged()
-        // Android 13以上では、通知が許可されていないと、ユーザー補助が無効なときの案内（トースト）をOSが表示しない。
-        if (action != DoubleTapAction.SLEEP && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (action != DoubleTapAction.SLEEP) requestNotifications()
+    }
+
+    // Android 13以上では、通知が許可されていないと、ユーザー補助が無効なときの案内（トースト）をOSが表示しない。
+    private fun requestNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         }
     }
@@ -64,43 +70,5 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    // アプリ名の取得はアプリの数だけ時間がかかるので、別スレッドで行う。
-    private fun loadApps() {
-        val packages = activity.packageManager
-        thread {
-            val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            val apps = packages.queryIntentActivities(launcher, 0)
-                .map {
-                    val info = it.activityInfo
-                    it.loadLabel(packages).toString() to ComponentName(info.packageName, info.name)
-                }
-                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.first })
-            activity.runOnUiThread {
-                if (!activity.isFinishing && !activity.isDestroyed) showApps(apps)
-            }
-        }
-    }
-
-    private fun showApps(apps: List<Pair<String, ComponentName>>) {
-        AlertDialog.Builder(activity)
-            .setTitle(R.string.pick_app)
-            .setItems(apps.map { it.first }.toTypedArray()) { _, index ->
-                store.app = apps[index].second
-                save(DoubleTapAction.LAUNCH_APP)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun appLabel(app: ComponentName?): String? {
-        if (app == null) return null
-        val packages = activity.packageManager
-        return try {
-            packages.getActivityInfo(app, 0).loadLabel(packages).toString()
-        } catch (e: PackageManager.NameNotFoundException) {
-            null
-        }
     }
 }

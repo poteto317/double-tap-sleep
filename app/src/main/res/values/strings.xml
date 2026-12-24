@@ -29,7 +29,7 @@
     <string name="tethering_on">テザリング: オン</string>
     <string name="tethering_off">テザリング: オフ</string>
     <string name="tethering_failed">テザリングを切り替えられませんでした</string>
-    <string name="app_missing">未選択</string>
+    <string name="app_none">未選択</string>
     <string name="app_not_selected">起動するアプリが選ばれていません</string>
     <string name="need_accessibility">ダブルタップスリープのユーザー補助を有効にしてください</string>
     <string name="need_write_settings">ダブルタップスリープに「システム設定の変更」を許可してください</string>
