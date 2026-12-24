@@ -14,4 +14,13 @@
     <string name="accessibility_on">ユーザー補助: 有効</string>
     <string name="accessibility_off">ユーザー補助: 無効（スリープできません）</string>
     <string name="accessibility_help">ユーザー補助の一覧から「ダブルタップスリープ」を選び、有効にしてください。有効にできないときは、アプリ情報の右上のメニューから「制限付き設定を許可」を選んでから、もう一度試してください。</string>
+    <string name="action_sleep">画面をスリープ</string>
+    <string name="action_screenshot">スクリーンショット</string>
+    <string name="action_flashlight">ライトのオン/オフ</string>
+    <string name="action_launch_app">アプリを起動</string>
+    <string name="action_camera">カメラを起動</string>
+    <string name="action_assistant">Gemini / Google アシスタントを起動</string>
+    <string name="action_volume_panel">音量パネルを表示</string>
+    <string name="action_auto_rotate">画面の自動回転のオン/オフ</string>
+    <string name="action_tethering">テザリングのオン/オフ</string>
 </resources>

@@ -1,0 +1,23 @@
+package dev.doubletapsleep
+
+/**
+ * ダブルタップに割り当てられる動作。設定画面には宣言順に並ぶ。
+ * [key] は端末に保存する値なので、リリース後は変えない。
+ */
+enum class DoubleTapAction(val key: String, val label: Int) {
+    SLEEP("sleep", R.string.action_sleep),
+    SCREENSHOT("screenshot", R.string.action_screenshot),
+    FLASHLIGHT("flashlight", R.string.action_flashlight),
+    LAUNCH_APP("launch_app", R.string.action_launch_app),
+    CAMERA("camera", R.string.action_camera),
+    ASSISTANT("assistant", R.string.action_assistant),
+    VOLUME_PANEL("volume_panel", R.string.action_volume_panel),
+    AUTO_ROTATE("auto_rotate", R.string.action_auto_rotate),
+    TETHERING("tether_settings", R.string.action_tethering),
+    ;
+
+    companion object {
+        /** 保存値に対応する動作を返す。未保存や未知の値なら、従来どおりスリープ。 */
+        fun fromKey(key: String?): DoubleTapAction = entries.find { it.key == key } ?: SLEEP
+    }
+}
