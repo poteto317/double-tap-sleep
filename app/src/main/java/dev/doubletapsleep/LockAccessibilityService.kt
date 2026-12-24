@@ -47,12 +47,8 @@ class LockAccessibilityService : AccessibilityService() {
         /** GLOBAL_ACTION_* を実行する。サービスが無効、またはOSが拒否したら false。 */
         fun perform(action: Int): Boolean = instance?.performGlobalAction(action) ?: false
 
-        /** 画面下に文を表示する。サービスが無効なら false。 */
-        fun showMessage(message: Int): Boolean {
-            val service = instance ?: return false
-            service.message.show(message)
-            return true
-        }
+        /** 画面下に文を表示する。サービスが無効、または表示できなければ false。 */
+        fun showMessage(message: Int): Boolean = instance?.message?.show(message) ?: false
 
         /** テザリングを切り替える。サービスが無効なら false。 */
         fun toggleTethering(onResult: (Boolean?) -> Unit): Boolean {
