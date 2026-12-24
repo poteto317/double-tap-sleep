@@ -4,24 +4,19 @@ import android.accessibilityservice.AccessibilityService
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.hardware.camera2.CameraAccessException
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraManager
-import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
-import android.view.Display
 import android.widget.Toast
 
 /** 選ばれた動作を実行する。メインスレッドから呼ぶ。 */
 class ActionRunner(private val context: Context) {
 
     private val store = ActionStore(context)
+    private val flashlight = Flashlight(context)
+    private val autoRotate = AutoRotate(context)
 
     fun run() {
         val action = store.action
@@ -29,7 +24,7 @@ class ActionRunner(private val context: Context) {
         when (action) {
             DoubleTapAction.SLEEP -> global(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
             DoubleTapAction.SCREENSHOT -> global(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
-            DoubleTapAction.FLASHLIGHT -> toggleFlashlight()
+            DoubleTapAction.FLASHLIGHT -> flashlight.toggle { show(R.string.flashlight_unavailable) }
             DoubleTapAction.LAUNCH_APP -> launchApp()
             DoubleTapAction.CAMERA -> open(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
             DoubleTapAction.ASSISTANT -> open(
@@ -82,60 +77,8 @@ class ActionRunner(private val context: Context) {
     }
 
     private fun toggleAutoRotate() {
-        if (!Settings.System.canWrite(context)) return show(R.string.need_write_settings)
-        val resolver = context.contentResolver
-        val enable = Settings.System.getInt(resolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 0
-        if (!enable) {
-            // 固定後に、以前の固定で使われた向きへ回らないよう、今の向きを保存する。
-            val display = context.getSystemService(DisplayManager::class.java)
-                .getDisplay(Display.DEFAULT_DISPLAY)
-            Settings.System.putInt(resolver, Settings.System.USER_ROTATION, display.rotation)
-        }
-        Settings.System.putInt(
-            resolver,
-            Settings.System.ACCELEROMETER_ROTATION,
-            if (enable) 1 else 0,
-        )
-        show(if (enable) R.string.auto_rotate_on else R.string.auto_rotate_off)
-    }
-
-    /** 点灯状態は登録直後のコールバックでしか分からないため、1回だけ受け取って反転する。 */
-    private fun toggleFlashlight() {
-        val manager = context.getSystemService(CameraManager::class.java)
-        val target = try {
-            manager.cameraIdList.firstOrNull { id ->
-                val info = manager.getCameraCharacteristics(id)
-                info[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true &&
-                    info[CameraCharacteristics.LENS_FACING] == CameraCharacteristics.LENS_FACING_BACK
-            }
-        } catch (e: CameraAccessException) {
-            null
-        } ?: return show(R.string.flashlight_unavailable)
-
-        val callback = object : CameraManager.TorchCallback() {
-            private var done = false
-
-            override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
-                if (cameraId != target || !finish()) return
-                try {
-                    manager.setTorchMode(target, !enabled)
-                } catch (e: CameraAccessException) {
-                    show(R.string.flashlight_unavailable)
-                }
-            }
-
-            override fun onTorchModeUnavailable(cameraId: String) {
-                if (cameraId == target && finish()) show(R.string.flashlight_unavailable)
-            }
-
-            private fun finish(): Boolean {
-                if (done) return false
-                done = true
-                manager.unregisterTorchCallback(this)
-                return true
-            }
-        }
-        manager.registerTorchCallback(callback, Handler(Looper.getMainLooper()))
+        if (!autoRotate.isPermitted) return show(R.string.need_write_settings)
+        show(if (autoRotate.toggle()) R.string.auto_rotate_on else R.string.auto_rotate_off)
     }
 
     private fun toggleTethering() {
