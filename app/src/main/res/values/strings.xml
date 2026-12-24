@@ -12,8 +12,11 @@
     <string name="wallpaper_on">壁紙: 設定済み</string>
     <string name="wallpaper_off">壁紙: 未設定</string>
     <string name="accessibility_on">ユーザー補助: 有効</string>
-    <string name="accessibility_off">ユーザー補助: 無効（スリープできません）</string>
+    <string name="accessibility_off">ユーザー補助: 無効（一部の動作が使えません）</string>
     <string name="accessibility_help">ユーザー補助の一覧から「ダブルタップスリープ」を選び、有効にしてください。有効にできないときは、アプリ情報の右上のメニューから「制限付き設定を許可」を選んでから、もう一度試してください。</string>
+    <string name="current_action">ダブルタップの動作: %1$s</string>
+    <string name="pick_action">ダブルタップの動作</string>
+    <string name="pick_app">起動するアプリ</string>
     <string name="action_sleep">画面をスリープ</string>
     <string name="action_screenshot">スクリーンショット</string>
     <string name="action_flashlight">ライトのオン/オフ</string>
@@ -26,9 +29,12 @@
     <string name="tethering_on">テザリング: オン</string>
     <string name="tethering_off">テザリング: オフ</string>
     <string name="tethering_failed">テザリングを切り替えられませんでした</string>
+    <string name="app_missing">未選択</string>
     <string name="app_not_selected">起動するアプリが選ばれていません</string>
     <string name="need_accessibility">ダブルタップスリープのユーザー補助を有効にしてください</string>
     <string name="need_write_settings">ダブルタップスリープに「システム設定の変更」を許可してください</string>
+    <string name="write_settings_help">自動回転を切り替えるには、「システム設定の変更」の許可が必要です。次の画面で許可してください。</string>
+    <string name="open_settings">設定を開く</string>
     <string name="assistant_unavailable">端末の既定のアシスタントを Google にするか、Gemini アプリを入れてください</string>
     <string name="cannot_open">開けませんでした</string>
     <string name="flashlight_unavailable">ライトを使えません</string>
