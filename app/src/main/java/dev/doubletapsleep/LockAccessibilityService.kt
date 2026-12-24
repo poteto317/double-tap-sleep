@@ -43,9 +43,10 @@ class LockAccessibilityService : AccessibilityService() {
         // 壁紙サービスと同じプロセス・メインスレッドからだけ触る。
         private var instance: LockAccessibilityService? = null
 
-        /** 画面をロックする。サービスが無効、またはOSが拒否したら false。 */
-        fun lockScreen(): Boolean =
-            instance?.performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN) ?: false
+        val isConnected: Boolean get() = instance != null
+
+        /** GLOBAL_ACTION_* を実行する。サービスが無効、またはOSが拒否したら false。 */
+        fun perform(action: Int): Boolean = instance?.performGlobalAction(action) ?: false
 
         /** 画面下に文を表示する。サービスが無効なら false。 */
         fun showMessage(message: Int): Boolean {

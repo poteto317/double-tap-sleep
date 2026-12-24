@@ -5,6 +5,9 @@
         android:name="android.software.live_wallpaper"
         android:required="true" />
 
+    <!-- 画面の自動回転の切り替えに使う -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
     <queries>
         <package android:name="com.google.android.apps.bard" />
     </queries>
