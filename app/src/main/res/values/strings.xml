@@ -23,5 +23,15 @@
     <string name="action_volume_panel">音量パネルを表示</string>
     <string name="action_auto_rotate">画面の自動回転のオン/オフ</string>
     <string name="action_tethering">テザリングのオン/オフ</string>
+    <string name="tethering_on">テザリング: オン</string>
+    <string name="tethering_off">テザリング: オフ</string>
+    <string name="tethering_failed">テザリングを切り替えられませんでした</string>
+    <string name="app_not_selected">起動するアプリが選ばれていません</string>
+    <string name="need_accessibility">ダブルタップスリープのユーザー補助を有効にしてください</string>
+    <string name="need_write_settings">ダブルタップスリープに「システム設定の変更」を許可してください</string>
     <string name="assistant_unavailable">端末の既定のアシスタントを Google にするか、Gemini アプリを入れてください</string>
+    <string name="cannot_open">開けませんでした</string>
+    <string name="flashlight_unavailable">ライトを使えません</string>
+    <string name="auto_rotate_on">自動回転: オン</string>
+    <string name="auto_rotate_off">自動回転: オフ</string>
 </resources>

@@ -10,7 +10,6 @@ import android.graphics.Paint
 import android.os.Bundle
 import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
-import android.util.Log
 import android.view.SurfaceHolder
 import android.view.ViewConfiguration
 
@@ -24,6 +23,7 @@ class TapWallpaperService : WallpaperService() {
             timeoutMs = DOUBLE_TAP_TIMEOUT_MS,
             slopPx = ViewConfiguration.get(this@TapWallpaperService).scaledDoubleTapSlop,
         )
+        private val runner = ActionRunner(this@TapWallpaperService)
         private val store = WallpaperImageStore(this@TapWallpaperService)
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         private var image: Bitmap? = null
@@ -54,8 +54,7 @@ class TapWallpaperService : WallpaperService() {
             if (action == WallpaperManager.COMMAND_TAP && !isPreview &&
                 detector.onTap(x, y, SystemClock.uptimeMillis())
             ) {
-                val locked = LockAccessibilityService.lockScreen()
-                Log.d(TAG, "double tap locked=$locked")
+                runner.run()
             }
             return super.onCommand(action, x, y, z, extras, resultRequested)
         }
@@ -91,7 +90,6 @@ class TapWallpaperService : WallpaperService() {
     }
 
     private companion object {
-        const val TAG = "DoubleTapSleep"
         const val DOUBLE_TAP_TIMEOUT_MS = 300L
         val FALLBACK_COLOR = Color.rgb(27, 42, 65)
     }
