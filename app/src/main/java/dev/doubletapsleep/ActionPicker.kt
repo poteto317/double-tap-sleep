@@ -54,7 +54,7 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
         if (action != DoubleTapAction.SLEEP) requestNotifications()
     }
 
-    // Android 13以上では、通知が許可されていないと、ユーザー補助が無効なときの案内（トースト）をOSが表示しない。
+    // Android 13以上では、通知が許可されていないと、重ね表示を使えないときの短い文（トースト）をOSが表示しない。
     private fun requestNotifications() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
