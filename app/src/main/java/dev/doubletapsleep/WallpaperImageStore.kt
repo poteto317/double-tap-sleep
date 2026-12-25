@@ -1,11 +1,17 @@
 package dev.doubletapsleep
 
+import android.app.WallpaperColors
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
 import java.io.File
 import java.io.IOException
+
+/** 描くための画像と、OSへ伝える色。色は初めて使うときに1回だけ計算する。 */
+class WallpaperImage(val bitmap: Bitmap) {
+    val colors: WallpaperColors by lazy { WallpaperColors.fromBitmap(bitmap) }
+}
 
 /** 壁紙画像をアプリ専用領域に1枚だけ保存する。 */
 class WallpaperImageStore(private val context: Context) {
@@ -16,12 +22,13 @@ class WallpaperImageStore(private val context: Context) {
     fun lastModified(): Long = file.lastModified()
 
     /** 保存済み画像を、画面を覆うのに足りる大きさで返す。未保存または破損なら null。 */
-    fun load(screenWidth: Int, screenHeight: Int): Bitmap? = try {
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+    fun load(screenWidth: Int, screenHeight: Int): WallpaperImage? = try {
+        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val (width, height) = decodeSize(info.size.width, info.size.height, screenWidth, screenHeight)
             decoder.setTargetSize(width, height)
         }
+        WallpaperImage(bitmap)
     } catch (e: IOException) {
         null
     }
