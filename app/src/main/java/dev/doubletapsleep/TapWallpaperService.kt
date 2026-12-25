@@ -28,25 +28,26 @@ class TapWallpaperService : WallpaperService() {
         private val runner = ActionRunner(this@TapWallpaperService)
         private val store = WallpaperImageStore(this@TapWallpaperService)
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-        private var image: Bitmap? = null
+        private var image: WallpaperImage? = null
         private var imageModified = 0L
         private var imageScreen = Rect()
 
         @SuppressLint("ThreadConstraint")
         override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) {
-            reloadIfNeeded(holder)
+            // 色の計算は時間がかかるので、画像を描いてから行う。
+            val replaced = reloadIfNeeded(holder)
             draw(holder)
+            if (replaced) notifyColorsChanged()
         }
 
         @SuppressLint("ThreadConstraint")
         override fun onVisibilityChanged(visible: Boolean) {
-            if (visible && reloadIfNeeded(surfaceHolder)) draw(surfaceHolder)
+            if (visible && needsReload(surfaceHolder)) onSurfaceRedrawNeeded(surfaceHolder)
         }
 
         /** 画像の明るさと色をOSへ伝える。ホームのアイコン名の文字色などに使われる。 */
         override fun onComputeColors(): WallpaperColors =
-            image?.let { WallpaperColors.fromBitmap(it) }
-                ?: WallpaperColors(Color.valueOf(FALLBACK_COLOR), null, null)
+            image?.colors ?: WallpaperColors(Color.valueOf(FALLBACK_COLOR), null, null)
 
         override fun onCommand(
             action: String?,
@@ -64,22 +65,25 @@ class TapWallpaperService : WallpaperService() {
             return super.onCommand(action, x, y, z, extras, resultRequested)
         }
 
+        private fun needsReload(holder: SurfaceHolder): Boolean {
+            val screen = holder.surfaceFrame
+            return !screen.isEmpty && (screen != imageScreen || store.lastModified() != imageModified)
+        }
+
         /**
-         * 画像か画面の大きさが変わっていれば読み直す。読み直したら true。
+         * 画像か画面の大きさが変わっていれば読み直す。画像が差し替わっていたら true。
          * 別スレッドで読むと、画像が出るまで単色の画面が見えてしまうため、描く前にここで読み終える。
          * そのため、呼び出し元で lint の ThreadConstraint を抑えている。
          */
         private fun reloadIfNeeded(holder: SurfaceHolder): Boolean {
+            if (!needsReload(holder)) return false
             val screen = holder.surfaceFrame
-            if (screen.isEmpty) return false
             val modified = store.lastModified()
             val replaced = modified != imageModified
-            if (!replaced && screen == imageScreen) return false
             image = store.load(screen.width(), screen.height())
             imageModified = modified
             imageScreen = Rect(screen)
-            if (replaced) notifyColorsChanged()
-            return true
+            return replaced
         }
 
         private fun draw(holder: SurfaceHolder) {
@@ -87,7 +91,7 @@ class TapWallpaperService : WallpaperService() {
             val canvas = holder.lockHardwareCanvas() ?: return
             try {
                 canvas.drawColor(FALLBACK_COLOR)
-                image?.let { drawImage(canvas, it) }
+                image?.let { drawImage(canvas, it.bitmap) }
             } finally {
                 holder.unlockCanvasAndPost(canvas)
             }
