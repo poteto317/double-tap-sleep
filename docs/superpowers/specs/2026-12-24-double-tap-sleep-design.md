@@ -43,8 +43,9 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 |---|---|---|
 | `TapWallpaperService` | 画像を表示し、その色をOSへ伝え、タップ通知を判定へ渡す | `DoubleTapDetector`、`ActionRunner`、`WallpaperImageStore`、`centerCrop` |
 | `DoubleTapDetector` | 時刻と座標からダブルタップを判定する | なし（単体テスト可能） |
+| `decodeSize` | 画面を覆うのに足りる、画像の展開後の大きさを計算する | `centerCrop`（単体テスト可能） |
 | `LockAccessibilityService` | ロックなどOSの操作、テザリングの切り替え、短い文の表示を、他の部品から使えるようにする | Androidのユーザー補助、`TetherSwitcher`、`MessageOverlay` |
-| `WallpaperImageStore` | 画像を縮小して1枚だけ保存し、読み込む | アプリ専用領域 |
+| `WallpaperImageStore` | 画像を縮小して1枚だけ保存し、画面に必要な大きさで読み込む | アプリ専用領域、`decodeSize` |
 | `centerCrop` | 画像を画面いっぱいに置く変換を計算する | なし（単体テスト可能） |
 | `SetupStatus` | 壁紙とユーザー補助の設定状態を読む | Androidの設定 |
 | `SettingsActivity` | 動作と画像の選択、壁紙の設定、ユーザー補助への案内、状態の表示 | `ActionPicker`、`WallpaperImageStore`、`SetupStatus` |
