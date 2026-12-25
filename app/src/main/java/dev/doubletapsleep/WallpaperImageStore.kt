@@ -9,8 +9,8 @@ import java.io.File
 import java.io.IOException
 
 /** 描くための画像と、OSへ伝える色。色は初めて使うときに1回だけ計算する。 */
-class WallpaperImage(val bitmap: Bitmap) {
-    val colors: WallpaperColors by lazy { WallpaperColors.fromBitmap(bitmap) }
+class WallpaperImage(val bitmap: Bitmap, private val thumbnail: Bitmap) {
+    val colors: WallpaperColors by lazy { WallpaperColors.fromBitmap(thumbnail) }
 }
 
 /** 壁紙画像をアプリ専用領域に1枚だけ保存する。 */
@@ -28,10 +28,21 @@ class WallpaperImageStore(private val context: Context) {
             val (width, height) = decodeSize(info.size.width, info.size.height, screenWidth, screenHeight)
             decoder.setTargetSize(width, height)
         }
-        WallpaperImage(bitmap)
+        // 色の計算には画素を読める画像が要る。OSも小さく縮めてから計算するので、縮小版だけを残す。
+        val thumbnail = Bitmap.createScaledBitmap(
+            bitmap,
+            (bitmap.width / THUMBNAIL_RATIO).coerceAtLeast(1),
+            (bitmap.height / THUMBNAIL_RATIO).coerceAtLeast(1),
+            true,
+        )
+        WallpaperImage(moveToGpu(bitmap), thumbnail)
     } catch (e: IOException) {
         null
     }
+
+    /** 描くだけならGPUのメモリにあれば足りる。メモリ上の画素を残さず、描くときの転送も省く。 */
+    private fun moveToGpu(bitmap: Bitmap): Bitmap =
+        bitmap.copy(Bitmap.Config.HARDWARE, false) ?: bitmap
 
     /** 画像を縮小して保存する。失敗したら false を返し、以前の画像を残す。時間がかかるのでメインスレッドで呼ばない。 */
     fun save(uri: Uri): Boolean {
@@ -68,6 +79,7 @@ class WallpaperImageStore(private val context: Context) {
 
     private companion object {
         const val MAX_SIDE_PX = 3200
+        const val THUMBNAIL_RATIO = 8
         const val JPEG_QUALITY = 95
     }
 }
