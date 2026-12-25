@@ -46,6 +46,7 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 | `LockAccessibilityService` | ロックなどOSの操作、テザリングの切り替え、短い文の表示を、他の部品から使えるようにする | Androidのユーザー補助、`TetherSwitcher`、`MessageOverlay` |
 | `WallpaperImageStore` | 画像を縮小して1枚だけ保存し、読み込む | アプリ専用領域 |
 | `centerCrop` | 画像を画面いっぱいに置く変換を計算する | なし（単体テスト可能） |
+| `fitWithin` | 保存する画像の縮小後の大きさを計算する | なし（単体テスト可能） |
 | `SetupStatus` | 壁紙とユーザー補助の設定状態を読む | Androidの設定 |
 | `SettingsActivity` | 動作と画像の選択、壁紙の設定、ユーザー補助への案内、状態の表示 | `ActionPicker`、`WallpaperImageStore`、`SetupStatus` |
 
@@ -104,7 +105,7 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 
 ## 検証
 
-1. `DoubleTapDetector` と `centerCrop` の単体テスト
+1. `DoubleTapDetector`、`centerCrop`、`fitWithin` の単体テスト
 2. エミュレータ（Android 14）での動作確認
 3. Pixel実機での受け入れ確認
    - 空き領域のダブルタップで画面が消える
