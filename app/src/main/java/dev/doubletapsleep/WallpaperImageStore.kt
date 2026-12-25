@@ -41,14 +41,8 @@ class WallpaperImageStore(private val context: Context) {
         val source = ImageDecoder.createSource(context.contentResolver, uri)
         return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            val longSide = maxOf(info.size.width, info.size.height)
-            if (longSide > MAX_SIDE_PX) {
-                val ratio = MAX_SIDE_PX.toFloat() / longSide
-                decoder.setTargetSize(
-                    (info.size.width * ratio).toInt().coerceAtLeast(1),
-                    (info.size.height * ratio).toInt().coerceAtLeast(1),
-                )
-            }
+            val (width, height) = fitWithin(info.size.width, info.size.height, MAX_SIDE_PX)
+            decoder.setTargetSize(width, height)
         }
     }
 
