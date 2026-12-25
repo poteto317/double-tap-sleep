@@ -1,7 +1,6 @@
 package dev.doubletapsleep
 
 import android.accessibilityservice.AccessibilityService
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -55,11 +54,7 @@ class ActionRunner(private val context: Context) {
     // 制限されたときは例外が出ずに何も起きないため、先に有効かどうかを確かめる。
     private fun open(intent: Intent) {
         if (!LockAccessibilityService.isConnected) return show(R.string.need_accessibility)
-        try {
-            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (e: ActivityNotFoundException) {
-            show(R.string.cannot_open)
-        } catch (e: SecurityException) {
+        if (!context.tryStartActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))) {
             show(R.string.cannot_open)
         }
     }

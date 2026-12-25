@@ -1,7 +1,6 @@
 package dev.doubletapsleep
 
 import android.accessibilityservice.AccessibilityService
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
@@ -40,13 +39,7 @@ class TetherSwitcher(private val service: AccessibilityService) {
         val intent = Intent(ACTION_WIFI_TETHER_SETTINGS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             .addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or Intent.FLAG_ACTIVITY_NO_ANIMATION)
-        try {
-            service.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            return finish(null)
-        } catch (e: SecurityException) {
-            return finish(null)
-        }
+        if (!service.tryStartActivity(intent)) return finish(null)
         waitFor(OPEN_TIMEOUT_MS, { findSwitch()?.takeIf { it.isEnabled } }) { switch ->
             if (switch == null) return@waitFor finish(null)
             val target = !switch.isChecked
