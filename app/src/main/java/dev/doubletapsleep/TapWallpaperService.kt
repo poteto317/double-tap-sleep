@@ -1,5 +1,6 @@
 package dev.doubletapsleep
 
+import android.annotation.SuppressLint
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.graphics.Bitmap
@@ -7,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
+import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
@@ -28,14 +30,17 @@ class TapWallpaperService : WallpaperService() {
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         private var image: Bitmap? = null
         private var imageModified = 0L
+        private var imageScreen = Rect()
 
+        @SuppressLint("ThreadConstraint")
         override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) {
-            reloadIfChanged()
+            reloadIfNeeded(holder)
             draw(holder)
         }
 
+        @SuppressLint("ThreadConstraint")
         override fun onVisibilityChanged(visible: Boolean) {
-            if (visible && reloadIfChanged()) draw(surfaceHolder)
+            if (visible && reloadIfNeeded(surfaceHolder)) draw(surfaceHolder)
         }
 
         /** 画像の明るさと色をOSへ伝える。ホームのアイコン名の文字色などに使われる。 */
@@ -59,12 +64,21 @@ class TapWallpaperService : WallpaperService() {
             return super.onCommand(action, x, y, z, extras, resultRequested)
         }
 
-        private fun reloadIfChanged(): Boolean {
+        /**
+         * 画像か画面の大きさが変わっていれば読み直す。読み直したら true。
+         * 別スレッドで読むと、画像が出るまで単色の画面が見えてしまうため、描く前にここで読み終える。
+         * そのため、呼び出し元で lint の ThreadConstraint を抑えている。
+         */
+        private fun reloadIfNeeded(holder: SurfaceHolder): Boolean {
+            val screen = holder.surfaceFrame
+            if (screen.isEmpty) return false
             val modified = store.lastModified()
-            if (modified == imageModified) return false
-            image = store.load()
+            val replaced = modified != imageModified
+            if (!replaced && screen == imageScreen) return false
+            image = store.load(screen.width(), screen.height())
             imageModified = modified
-            notifyColorsChanged()
+            imageScreen = Rect(screen)
+            if (replaced) notifyColorsChanged()
             return true
         }
 

@@ -2,7 +2,6 @@ package dev.doubletapsleep
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
 import java.io.File
@@ -16,8 +15,16 @@ class WallpaperImageStore(private val context: Context) {
     /** 保存済み画像の更新時刻。未保存なら 0。 */
     fun lastModified(): Long = file.lastModified()
 
-    /** 保存済み画像を返す。未保存または破損なら null。 */
-    fun load(): Bitmap? = BitmapFactory.decodeFile(file.path)
+    /** 保存済み画像を、画面を覆うのに足りる大きさで返す。未保存または破損なら null。 */
+    fun load(screenWidth: Int, screenHeight: Int): Bitmap? = try {
+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val (width, height) = decodeSize(info.size.width, info.size.height, screenWidth, screenHeight)
+            decoder.setTargetSize(width, height)
+        }
+    } catch (e: IOException) {
+        null
+    }
 
     /** 画像を縮小して保存する。失敗したら false を返し、以前の画像を残す。時間がかかるのでメインスレッドで呼ばない。 */
     fun save(uri: Uri): Boolean {
