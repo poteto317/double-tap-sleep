@@ -49,7 +49,7 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 | `centerCrop` | 画像を画面いっぱいに置く変換を計算する | なし（単体テスト可能） |
 | `fitWithin` | 保存する画像の縮小後の大きさを計算する | なし（単体テスト可能） |
 | `SetupStatus` | 壁紙とユーザー補助の設定状態を読む | Androidの設定 |
-| `SettingsActivity` | 動作と画像の選択、壁紙の設定、ユーザー補助への案内、状態の表示 | `ActionPicker`、`WallpaperImageStore`、`SetupStatus` |
+| `SettingsActivity` | 動作と画像の選択、壁紙の設定、ユーザー補助への案内、状態の表示。壁紙の画面からも開ける（[設計書](2026-12-26-settings-from-wallpaper-screen-design.md)） | `ActionPicker`、`WallpaperImageStore`、`SetupStatus` |
 
 壁紙とユーザー補助は同じプロセスで動くため、`ActionRunner` は `LockAccessibilityService` の関数を直接呼ぶ。
 
@@ -106,7 +106,7 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 
 ## 検証
 
-1. `DoubleTapDetector`、`centerCrop`、`fitWithin` の単体テスト
+1. `DoubleTapDetector`、`DoubleTapAction`、`centerCrop`、`decodeSize`、`fitWithin` の単体テストと、`wallpaper.xml` に登録した設定画面のクラス名のテスト
 2. エミュレータ（Android 14）での動作確認
 3. Pixel実機での受け入れ確認
    - 空き領域のダブルタップで画面が消える
