@@ -18,7 +18,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import kotlin.concurrent.thread
 
 class SettingsActivity : ComponentActivity() {
 
@@ -77,9 +76,7 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private fun saveImage(uri: Uri) {
-        val store = WallpaperImageStore(applicationContext)
-        thread {
-            val saved = store.save(uri)
+        WallpaperImageStore(applicationContext).save(uri) { saved ->
             runOnUiThread {
                 val message = if (saved) R.string.image_saved else R.string.image_failed
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
