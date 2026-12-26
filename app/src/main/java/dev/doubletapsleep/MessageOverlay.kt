@@ -6,7 +6,6 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 import android.widget.TextView
@@ -50,13 +49,7 @@ class MessageOverlay(private val service: AccessibilityService) {
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             y = (96 * density).toInt()
         }
-        try {
-            windows.addView(text, params)
-        } catch (e: WindowManager.BadTokenException) {
-            // 接続の切り替わりなどで、OSが重ね表示を受け付けないことがある。落ちると壁紙まで解除される。
-            Log.w(TAG, "cannot show message overlay", e)
-            return false
-        }
+        if (!windows.tryAddView(text, params)) return false
         view = text
         handler.postDelayed(::hide, DURATION_MS)
         return true
@@ -69,7 +62,6 @@ class MessageOverlay(private val service: AccessibilityService) {
     }
 
     private companion object {
-        const val TAG = "DoubleTapSleep"
         const val DURATION_MS = 2_000L
     }
 }

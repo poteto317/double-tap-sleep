@@ -19,7 +19,7 @@ class ActionRunner(private val context: Context) {
 
     fun run() {
         val action = store.action
-        Log.d(TAG, "double tap action=${action.key}")
+        Log.d(LOG_TAG, "double tap action=${action.key}")
         when (action) {
             DoubleTapAction.SLEEP -> global(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
             DoubleTapAction.SCREENSHOT -> global(AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT)
@@ -93,9 +93,5 @@ class ActionRunner(private val context: Context) {
         if (!LockAccessibilityService.showMessage(message)) {
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
-    }
-
-    private companion object {
-        const val TAG = "DoubleTapSleep"
     }
 }
