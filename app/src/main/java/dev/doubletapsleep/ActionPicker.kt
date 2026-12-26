@@ -66,7 +66,7 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
             .setMessage(R.string.write_settings_help)
             .setPositiveButton(R.string.open_settings) { _, _ ->
                 val uri = Uri.fromParts("package", activity.packageName, null)
-                activity.startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, uri))
+                activity.startActivityOrNotify(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, uri))
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()

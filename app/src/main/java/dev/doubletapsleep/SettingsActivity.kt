@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -28,12 +29,10 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
         findViewById<View>(R.id.pick_action).setOnClickListener { actionPicker.show() }
-        findViewById<View>(R.id.pick_image).setOnClickListener {
-            pickImage.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
-        }
+        findViewById<View>(R.id.pick_image).setOnClickListener { openImagePicker() }
         findViewById<View>(R.id.set_wallpaper).setOnClickListener { openWallpaperPreview() }
         findViewById<View>(R.id.enable_accessibility).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            startActivityOrNotify(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
     }
 
@@ -54,6 +53,21 @@ class SettingsActivity : ComponentActivity() {
             getString(R.string.current_action, actionPicker.currentLabel())
     }
 
+    private fun openImagePicker() {
+        try {
+            pickImage.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly))
+        } catch (e: ActivityNotFoundException) {
+            notifyNoImagePicker(e)
+        } catch (e: SecurityException) {
+            notifyNoImagePicker(e)
+        }
+    }
+
+    private fun notifyNoImagePicker(e: Exception) {
+        Log.w(LOG_TAG, "cannot open image picker", e)
+        Toast.makeText(this, R.string.cannot_open, Toast.LENGTH_SHORT).show()
+    }
+
     private fun saveImage(uri: Uri) {
         val store = WallpaperImageStore(applicationContext)
         thread {
@@ -69,10 +83,8 @@ class SettingsActivity : ComponentActivity() {
         val component = ComponentName(this, TapWallpaperService::class.java)
         val direct = Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
             .putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, component)
-        try {
-            startActivity(direct)
-        } catch (e: ActivityNotFoundException) {
-            startActivity(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
+        if (!tryStartActivity(direct)) {
+            startActivityOrNotify(Intent(WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER))
         }
     }
 }

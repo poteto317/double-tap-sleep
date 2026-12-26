@@ -45,7 +45,7 @@ class AssistActivity : Activity() {
         if (intent == null) {
             Toast.makeText(this, R.string.assistant_unavailable, Toast.LENGTH_LONG).show()
         } else {
-            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            startActivityOrNotify(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 
