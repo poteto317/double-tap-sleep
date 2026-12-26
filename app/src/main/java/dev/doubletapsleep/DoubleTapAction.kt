@@ -13,6 +13,7 @@ enum class DoubleTapAction(val key: String, val label: Int) {
     ASSISTANT("assistant", R.string.action_assistant),
     VOLUME_PANEL("volume_panel", R.string.action_volume_panel),
     AUTO_ROTATE("auto_rotate", R.string.action_auto_rotate),
+    // 値は名前と違うが、変えると保存済みの選択が失われる。
     TETHERING("tether_settings", R.string.action_tethering),
     ;
 

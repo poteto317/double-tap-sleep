@@ -10,6 +10,23 @@ class DoubleTapActionTest {
         DoubleTapAction.entries.forEach { assertEquals(it, DoubleTapAction.fromKey(it.key)) }
     }
 
+    /** 値を変えると、更新前に選ばれていた動作が、何も知らされずスリープに戻る。 */
+    @Test
+    fun savedKeysNeverChange() {
+        val expected = mapOf(
+            DoubleTapAction.SLEEP to "sleep",
+            DoubleTapAction.SCREENSHOT to "screenshot",
+            DoubleTapAction.FLASHLIGHT to "flashlight",
+            DoubleTapAction.LAUNCH_APP to "launch_app",
+            DoubleTapAction.CAMERA to "camera",
+            DoubleTapAction.ASSISTANT to "assistant",
+            DoubleTapAction.VOLUME_PANEL to "volume_panel",
+            DoubleTapAction.AUTO_ROTATE to "auto_rotate",
+            DoubleTapAction.TETHERING to "tether_settings",
+        )
+        assertEquals(expected, DoubleTapAction.entries.associateWith { it.key })
+    }
+
     @Test
     fun missingOrUnknownKeyFallsBackToSleep() {
         assertEquals(DoubleTapAction.SLEEP, DoubleTapAction.fromKey(null))
