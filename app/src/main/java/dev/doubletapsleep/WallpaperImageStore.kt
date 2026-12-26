@@ -7,6 +7,7 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.Executors
 
 /** 描くための画像と、OSへ伝える色。色は初めて使うときに1回だけ計算する。 */
 class WallpaperImage(val bitmap: Bitmap, private val thumbnail: Bitmap) {
@@ -42,8 +43,13 @@ class WallpaperImageStore(private val context: Context) {
     private fun moveToGpu(bitmap: Bitmap): Bitmap =
         bitmap.copy(Bitmap.Config.HARDWARE, false) ?: bitmap
 
-    /** 画像を縮小して保存する。失敗したら false を返し、以前の画像を残す。時間がかかるのでメインスレッドで呼ばない。 */
-    fun save(uri: Uri): Boolean {
+    /**
+     * 画像を縮小して保存する。失敗したら以前の画像を残す。
+     * 頼まれた順に1つずつ保存用のスレッドで行い、成功したかどうかを同じスレッドで [onSaved] に渡す。
+     */
+    fun save(uri: Uri, onSaved: (Boolean) -> Unit) = saveQueue.execute { onSaved(saveNow(uri)) }
+
+    private fun saveNow(uri: Uri): Boolean {
         val temp = File(context.filesDir, "wallpaper.tmp")
         return try {
             val bitmap = decode(ImageDecoder.createSource(context.contentResolver, uri)) { width, height ->
@@ -73,6 +79,8 @@ class WallpaperImageStore(private val context: Context) {
     }
 
     private companion object {
+        // 同時に保存すると一時ファイルを壊し合い、後に選んだ画像が残るとも限らない。画面を作り直しても同じ列に並べる。
+        val saveQueue = Executors.newSingleThreadExecutor()
         const val MAX_SIDE_PX = 3200
         const val THUMBNAIL_RATIO = 8
         const val JPEG_QUALITY = 95
