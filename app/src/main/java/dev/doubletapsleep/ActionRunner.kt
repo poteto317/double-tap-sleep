@@ -37,7 +37,8 @@ class ActionRunner(private val context: Context) {
     }
 
     private fun global(id: Int) {
-        if (!LockAccessibilityService.perform(id)) show(R.string.need_accessibility)
+        if (!LockAccessibilityService.isConnected) return show(R.string.need_accessibility)
+        if (!LockAccessibilityService.perform(id)) show(R.string.action_failed)
     }
 
     private fun launchApp() {

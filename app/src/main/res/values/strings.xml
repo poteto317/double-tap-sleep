@@ -36,6 +36,7 @@
     <string name="write_settings_help">自動回転を切り替えるには、「システム設定の変更」の許可が必要です。次の画面で許可してください。</string>
     <string name="open_settings">設定を開く</string>
     <string name="assistant_unavailable">端末の既定のアシスタントを Google にするか、Gemini アプリを入れてください</string>
+    <string name="action_failed">操作できませんでした</string>
     <string name="cannot_open">開けませんでした</string>
     <string name="flashlight_unavailable">ライトを使えません</string>
     <string name="auto_rotate_on">自動回転: オン</string>
