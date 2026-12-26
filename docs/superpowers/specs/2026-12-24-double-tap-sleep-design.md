@@ -106,7 +106,7 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 
 ## 検証
 
-1. `DoubleTapDetector`、`DoubleTapAction`、`centerCrop`、`decodeSize`、`fitWithin` の単体テストと、`wallpaper.xml` に登録した設定画面のクラス名のテスト
+1. `DoubleTapDetector`、`DoubleTapAction`、`centerCrop`、`decodeSize`、`fitWithin` の単体テストと、`wallpaper.xml` と `accessibility_service.xml` に登録した設定画面のクラス名のテスト
 2. エミュレータ（Android 14）での動作確認
 3. Pixel実機での受け入れ確認
    - 空き領域のダブルタップで画面が消える
