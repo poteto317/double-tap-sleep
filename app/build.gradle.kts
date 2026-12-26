@@ -17,9 +17,10 @@ android {
     }
 }
 
-// WallpaperSettingsTest が直接読む。入力に登録しないと、このファイルだけを変えたときにテストが省かれる。
+// SettingsActivityReferenceTest が直接読む。入力に登録しないと、これらのファイルだけを変えたときにテストが省かれる。
 tasks.withType<Test>().configureEach {
-    inputs.file("src/main/res/xml/wallpaper.xml").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("src/main/res/xml/wallpaper.xml", "src/main/res/xml/accessibility_service.xml")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 dependencies {
