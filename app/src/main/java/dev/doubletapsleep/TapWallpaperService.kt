@@ -8,12 +8,14 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
-import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
 import android.view.ViewConfiguration
+
+/** どの時点の画像を、どの大きさの画面に合わせて読んだか。未保存の画像の更新時刻は0。 */
+private data class ImageKey(val modified: Long, val width: Int, val height: Int)
 
 class TapWallpaperService : WallpaperService() {
 
@@ -29,8 +31,7 @@ class TapWallpaperService : WallpaperService() {
         private val store = WallpaperImageStore(this@TapWallpaperService)
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         private var image: WallpaperImage? = null
-        private var imageModified = 0L
-        private var imageScreen = Rect()
+        private var loadedKey = ImageKey(modified = 0L, width = 0, height = 0)
 
         @SuppressLint("ThreadConstraint")
         override fun onSurfaceRedrawNeeded(holder: SurfaceHolder) {
@@ -42,7 +43,7 @@ class TapWallpaperService : WallpaperService() {
 
         @SuppressLint("ThreadConstraint")
         override fun onVisibilityChanged(visible: Boolean) {
-            if (visible && needsReload(surfaceHolder)) onSurfaceRedrawNeeded(surfaceHolder)
+            if (visible && keyToLoad(surfaceHolder) != null) onSurfaceRedrawNeeded(surfaceHolder)
         }
 
         /** 画像の明るさと色をOSへ伝える。ホームのアイコン名の文字色などに使われる。 */
@@ -65,9 +66,12 @@ class TapWallpaperService : WallpaperService() {
             return super.onCommand(action, x, y, z, extras, resultRequested)
         }
 
-        private fun needsReload(holder: SurfaceHolder): Boolean {
+        /** これから読む画像の状態。画面の大きさが決まっていない、または読み込み済みなら null。 */
+        private fun keyToLoad(holder: SurfaceHolder): ImageKey? {
             val screen = holder.surfaceFrame
-            return !screen.isEmpty && (screen != imageScreen || store.lastModified() != imageModified)
+            if (screen.isEmpty) return null
+            return ImageKey(store.lastModified(), screen.width(), screen.height())
+                .takeIf { it != loadedKey }
         }
 
         /**
@@ -76,13 +80,10 @@ class TapWallpaperService : WallpaperService() {
          * そのため、呼び出し元で lint の ThreadConstraint を抑えている。
          */
         private fun reloadIfNeeded(holder: SurfaceHolder): Boolean {
-            if (!needsReload(holder)) return false
-            val screen = holder.surfaceFrame
-            val modified = store.lastModified()
-            val replaced = modified != imageModified
-            image = store.load(screen.width(), screen.height())
-            imageModified = modified
-            imageScreen = Rect(screen)
+            val key = keyToLoad(holder) ?: return false
+            val replaced = key.modified != loadedKey.modified
+            image = store.load(key.width, key.height)
+            loadedKey = key
             return replaced
         }
 
