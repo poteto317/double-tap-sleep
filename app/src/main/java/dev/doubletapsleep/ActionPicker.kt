@@ -51,7 +51,7 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
     private fun save(action: DoubleTapAction) {
         store.action = action
         onChanged()
-        if (action != DoubleTapAction.SLEEP) requestNotifications()
+        requestNotifications()
     }
 
     // Android 13以上では、通知が許可されていないと、重ね表示を使えないときの短い文（トースト）をOSが表示しない。
