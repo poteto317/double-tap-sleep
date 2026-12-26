@@ -6,6 +6,7 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 
 /** 背面カメラのライトを切り替える。 */
 class Flashlight(context: Context) {
@@ -26,6 +27,10 @@ class Flashlight(context: Context) {
                 try {
                     manager.setTorchMode(target, !enabled)
                 } catch (e: CameraAccessException) {
+                    Log.w(LOG_TAG, "cannot switch torch", e)
+                    onUnavailable()
+                } catch (e: IllegalArgumentException) {
+                    Log.w(LOG_TAG, "cannot switch torch", e)
                     onUnavailable()
                 }
             }
@@ -51,6 +56,11 @@ class Flashlight(context: Context) {
                 info[CameraCharacteristics.LENS_FACING] == CameraCharacteristics.LENS_FACING_BACK
         }
     } catch (e: CameraAccessException) {
+        Log.w(LOG_TAG, "cannot read cameras", e)
+        null
+    } catch (e: IllegalArgumentException) {
+        // 調べている間にカメラが外れると、そのIDは使えない値として拒まれる。
+        Log.w(LOG_TAG, "cannot read cameras", e)
         null
     }
 }
