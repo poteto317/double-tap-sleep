@@ -23,10 +23,8 @@ class WallpaperImageStore(private val context: Context) {
 
     /** 保存済み画像を、画面を覆うのに足りる大きさで返す。未保存または破損なら null。 */
     fun load(screenWidth: Int, screenHeight: Int): WallpaperImage? = try {
-        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            val (width, height) = decodeSize(info.size.width, info.size.height, screenWidth, screenHeight)
-            decoder.setTargetSize(width, height)
+        val bitmap = decode(ImageDecoder.createSource(file)) { width, height ->
+            decodeSize(width, height, screenWidth, screenHeight)
         }
         // 色の計算には画素を読める画像が要る。OSも小さく縮めてから計算するので、縮小版だけを残す。
         val thumbnail = Bitmap.createScaledBitmap(
@@ -48,7 +46,9 @@ class WallpaperImageStore(private val context: Context) {
     fun save(uri: Uri): Boolean {
         val temp = File(context.filesDir, "wallpaper.tmp")
         return try {
-            val bitmap = decode(uri)
+            val bitmap = decode(ImageDecoder.createSource(context.contentResolver, uri)) { width, height ->
+                fitWithin(width, height, MAX_SIDE_PX)
+            }
             val written = temp.outputStream().use {
                 bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it)
             }
@@ -62,13 +62,14 @@ class WallpaperImageStore(private val context: Context) {
         }
     }
 
-    private fun decode(uri: Uri): Bitmap {
-        val source = ImageDecoder.createSource(context.contentResolver, uri)
-        return ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            val (width, height) = fitWithin(info.size.width, info.size.height, MAX_SIDE_PX)
-            decoder.setTargetSize(width, height)
-        }
+    /** 元の画像の幅と高さから [targetSize] が求めた大きさで、画素を読める画像に展開する。 */
+    private fun decode(
+        source: ImageDecoder.Source,
+        targetSize: (width: Int, height: Int) -> Pair<Int, Int>,
+    ): Bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        val (width, height) = targetSize(info.size.width, info.size.height)
+        decoder.setTargetSize(width, height)
     }
 
     private companion object {
