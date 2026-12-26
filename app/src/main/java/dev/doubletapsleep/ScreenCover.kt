@@ -6,7 +6,6 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.Display
 import android.view.Gravity
 import android.view.WindowManager
@@ -78,12 +77,7 @@ class ScreenCover(private val service: AccessibilityService) {
             setFitInsetsTypes(0)
             windowAnimations = 0
         }
-        try {
-            windows.addView(cover, params)
-        } catch (e: WindowManager.BadTokenException) {
-            Log.w(TAG, "cannot cover screen", e)
-            return proceed()
-        }
+        if (!windows.tryAddView(cover, params)) return proceed()
         view = cover
         // 重ねた画面が実際に表示されてから、裏の画面を開く。
         cover.viewTreeObserver.registerFrameCommitCallback { cover.post(::proceed) }
@@ -107,7 +101,6 @@ class ScreenCover(private val service: AccessibilityService) {
     }
 
     private companion object {
-        const val TAG = "DoubleTapSleep"
         const val TIMEOUT_MS = 1_000L
     }
 }
