@@ -1,10 +1,12 @@
 package dev.doubletapsleep
 
+import android.Manifest
 import android.app.WallpaperManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
@@ -15,12 +17,18 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import kotlin.concurrent.thread
 
 class SettingsActivity : ComponentActivity() {
 
     private val pickImage = registerForActivityResult(PickVisualMedia()) { uri ->
         if (uri != null) saveImage(uri)
+    }
+
+    // 許可されなくても壁紙は使えるので、答えに関わらず次へ進む。
+    private val requestNotifications = registerForActivityResult(RequestPermission()) {
+        openWallpaperPreview()
     }
 
     private val actionPicker by lazy { ActionPicker(this, ::showAction) }
@@ -30,7 +38,7 @@ class SettingsActivity : ComponentActivity() {
         setContentView(R.layout.activity_settings)
         findViewById<View>(R.id.pick_action).setOnClickListener { actionPicker.show() }
         findViewById<View>(R.id.pick_image).setOnClickListener { openImagePicker() }
-        findViewById<View>(R.id.set_wallpaper).setOnClickListener { openWallpaperPreview() }
+        findViewById<View>(R.id.set_wallpaper).setOnClickListener { setWallpaper() }
         findViewById<View>(R.id.enable_accessibility).setOnClickListener {
             startActivityOrNotify(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
@@ -76,6 +84,16 @@ class SettingsActivity : ComponentActivity() {
                 val message = if (saved) R.string.image_saved else R.string.image_failed
                 Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    // ユーザー補助が無効なときの案内はトーストで出す。Android 13以上では、通知が許可されていないと、
+    // OSが裏側のアプリのトーストを表示しない。壁紙がタップを受け取り始める前に許可を求める。
+    private fun setWallpaper() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            openWallpaperPreview()
         }
     }
 
