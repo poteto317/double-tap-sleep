@@ -28,6 +28,22 @@ class DoubleTapActionTest {
     }
 
     @Test
+    fun declarationOrderMatchesMenuOrder() {
+        val expected = listOf(
+            DoubleTapAction.SLEEP,
+            DoubleTapAction.ASSISTANT,
+            DoubleTapAction.TETHERING,
+            DoubleTapAction.AUTO_ROTATE,
+            DoubleTapAction.FLASHLIGHT,
+            DoubleTapAction.LAUNCH_APP,
+            DoubleTapAction.CAMERA,
+            DoubleTapAction.VOLUME_PANEL,
+            DoubleTapAction.SCREENSHOT,
+        )
+        assertEquals(expected, DoubleTapAction.entries.toList())
+    }
+
+    @Test
     fun missingOrUnknownKeyFallsBackToSleep() {
         assertEquals(DoubleTapAction.SLEEP, DoubleTapAction.fromKey(null))
         assertEquals(DoubleTapAction.SLEEP, DoubleTapAction.fromKey("removed_action"))
