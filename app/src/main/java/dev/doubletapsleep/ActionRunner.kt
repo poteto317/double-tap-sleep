@@ -8,7 +8,6 @@ import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
-import android.widget.Toast
 
 /** 選ばれた動作を実行する。メインスレッドから呼ぶ。 */
 class ActionRunner(private val context: Context) {
@@ -90,9 +89,5 @@ class ActionRunner(private val context: Context) {
         if (!started) show(R.string.need_accessibility)
     }
 
-    private fun show(message: Int) {
-        if (!LockAccessibilityService.showMessage(message)) {
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        }
-    }
+    private fun show(message: Int) = context.showMessage(message)
 }
