@@ -3,4 +3,13 @@
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light">
         <item name="android:windowLightStatusBar">true</item>
     </style>
+
+    <!-- ホーム画面を見せたままにする画面。OSの Theme.Translucent は、画面の上下の帯を黒く塗ってしまう -->
+    <style name="TransparentTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

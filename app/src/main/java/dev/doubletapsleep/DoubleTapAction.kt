@@ -13,6 +13,7 @@ enum class DoubleTapAction(val key: String, val label: Int) {
     FLASHLIGHT("flashlight", R.string.action_flashlight),
     LAUNCH_APP("launch_app", R.string.action_launch_app),
     CAMERA("camera", R.string.action_camera),
+    TAKE_PHOTO("take_photo", R.string.action_take_photo),
     VOLUME_PANEL("volume_panel", R.string.action_volume_panel),
     SCREENSHOT("screenshot", R.string.action_screenshot),
     ;

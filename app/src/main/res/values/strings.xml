@@ -22,6 +22,7 @@
     <string name="action_flashlight">ライトのオン/オフ</string>
     <string name="action_launch_app">アプリを起動</string>
     <string name="action_camera">カメラを起動</string>
+    <string name="action_take_photo">写真を撮影</string>
     <string name="action_assistant">Gemini / Google アシスタントを起動</string>
     <string name="action_volume_panel">音量パネルを表示</string>
     <string name="action_auto_rotate">画面の自動回転のオン/オフ</string>
@@ -39,6 +40,10 @@
     <string name="action_failed">操作できませんでした</string>
     <string name="cannot_open">開けませんでした</string>
     <string name="flashlight_unavailable">ライトを使えません</string>
+    <string name="photo_saved">写真を保存しました</string>
+    <string name="photo_failed">撮影できませんでした</string>
+    <string name="photo_save_failed">写真を保存できませんでした</string>
+    <string name="need_photo_permission">ダブルタップスリープの権限の設定で、写真の撮影に必要な許可をしてください</string>
     <string name="auto_rotate_on">自動回転: オン</string>
     <string name="auto_rotate_off">自動回転: オフ</string>
 </resources>

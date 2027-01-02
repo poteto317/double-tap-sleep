@@ -1,6 +1,7 @@
 package dev.doubletapsleep
 
 import android.accessibilityservice.AccessibilityService
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -25,10 +26,8 @@ class ActionRunner(private val context: Context) {
             DoubleTapAction.FLASHLIGHT -> flashlight.toggle { show(R.string.flashlight_unavailable) }
             DoubleTapAction.LAUNCH_APP -> launchApp()
             DoubleTapAction.CAMERA -> open(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
-            DoubleTapAction.ASSISTANT -> open(
-                Intent(context, AssistActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
-            )
+            DoubleTapAction.TAKE_PHOTO -> takePhoto()
+            DoubleTapAction.ASSISTANT -> openTransparent(AssistActivity::class.java)
             DoubleTapAction.VOLUME_PANEL -> showVolumePanel()
             DoubleTapAction.AUTO_ROTATE -> toggleAutoRotate()
             DoubleTapAction.TETHERING -> toggleTethering()
@@ -49,6 +48,17 @@ class ActionRunner(private val context: Context) {
                 .addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED),
         )
     }
+
+    private fun takePhoto() {
+        if (!PhotoPermission.isGranted(context)) return show(R.string.need_photo_permission)
+        openTransparent(PhotoActivity::class.java)
+    }
+
+    /** ホーム画面を見せたまま処理を行う、自分のアプリの透明な画面を開く。 */
+    private fun openTransparent(activity: Class<out Activity>) = open(
+        Intent(context, activity)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+    )
 
     // OSは裏側のアプリが画面を開くことを制限するが、有効なユーザー補助サービスを持つアプリは対象外。
     // 制限されたときは例外が出ずに何も起きないため、先に有効かどうかを確かめる。
