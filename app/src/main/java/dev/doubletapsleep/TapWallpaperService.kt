@@ -29,6 +29,7 @@ class TapWallpaperService : WallpaperService() {
             slopPx = ViewConfiguration.get(this@TapWallpaperService).scaledDoubleTapSlop,
         )
         private val runner = ActionRunner(this@TapWallpaperService)
+        private var videoAtFirstTap: String? = null
         private var videoTaps: VideoTapGuard? = null
         private val store = WallpaperImageStore(this@TapWallpaperService)
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -78,7 +79,12 @@ class TapWallpaperService : WallpaperService() {
                 val now = SystemClock.uptimeMillis()
                 val paired = detector.onTap(x, y, now)
                 val confirmed = videoTaps?.onTap(x, y, now, paired) == true
-                if (paired) runner.run(videoTapConfirmed = confirmed)
+                if (paired) {
+                    runner.run(confirmed, videoAtFirstTap)
+                    videoAtFirstTap = null
+                } else {
+                    videoAtFirstTap = VideoService.requests.currentId
+                }
             }
             return super.onCommand(action, x, y, z, extras, resultRequested)
         }

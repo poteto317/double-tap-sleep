@@ -90,6 +90,43 @@ class VideoRequestsTest {
     }
 
     @Test
+    fun pairAcrossSaveCompletionIsConsumedAndOnlyAFreshPairCanStart() {
+        val id = request()
+        attach(id)
+        start(id)
+        requests.stop()
+        val first = requests.currentId
+        requests.complete(id)
+        assertTrue(requests.stopOnDoubleTap(first))
+        assertFalse(requests.stopOnDoubleTap(requests.currentId))
+        assertEquals(listOf("close", "stop"), events)
+    }
+
+    @Test
+    fun pairBelongingToAnExpiredRequestCannotStopItsReplacement() {
+        val old = request()
+        val first = requests.currentId
+        requests.cancel(old)
+        val next = request()
+        attach(next)
+        start(next)
+        assertTrue(requests.stopOnDoubleTap(first))
+        assertEquals(listOf("failed", "close"), events)
+        assertTrue(requests.stopOnDoubleTap(requests.currentId))
+        assertEquals("stop", events.last())
+    }
+
+    @Test
+    fun pairThatBeganWhileIdleStillStopsARecordingStartedInBetween() {
+        val first = requests.currentId
+        val id = request()
+        attach(id)
+        start(id)
+        assertTrue(requests.stopOnDoubleTap(first))
+        assertEquals(listOf("close", "stop"), events)
+    }
+
+    @Test
     fun staleNotificationAndCompletionCannotAffectNextRecording() {
         val old = request()
         attach(old)

@@ -19,9 +19,9 @@ class ActionRunner(private val context: Context) {
 
     val videoSelected: Boolean get() = store.action == DoubleTapAction.RECORD_VIDEO
 
-    fun run(videoTapConfirmed: Boolean) {
+    fun run(videoTapConfirmed: Boolean, videoAtFirstTap: String?) {
         // 録画中に設定を変えたりユーザー補助を無効にしたりしても、次のダブルタップで止められる。
-        if (VideoService.stop()) return
+        if (VideoService.requests.stopOnDoubleTap(videoAtFirstTap)) return
         val action = store.action
         if (action == DoubleTapAction.RECORD_VIDEO && !videoTapConfirmed) return
         Log.d(LOG_TAG, "double tap action=${action.key}")
