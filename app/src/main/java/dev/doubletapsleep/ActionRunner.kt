@@ -54,10 +54,16 @@ class ActionRunner(private val context: Context) {
         openTransparent(PhotoActivity::class.java)
     }
 
+    private fun openTransparent(activity: Class<out Activity>) {
+        if (!LockAccessibilityService.isConnected) return show(R.string.need_accessibility)
+        if (!tryOpenTransparent(Intent(context, activity))) show(R.string.cannot_open)
+    }
+
     /** ホーム画面を見せたまま処理を行う、自分のアプリの透明な画面を開く。 */
-    private fun openTransparent(activity: Class<out Activity>) = open(
-        Intent(context, activity)
-            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+    private fun tryOpenTransparent(intent: Intent) = context.tryStartActivity(
+        intent.addFlags(
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION,
+        ),
     )
 
     // OSは裏側のアプリが画面を開くことを制限するが、有効なユーザー補助サービスを持つアプリは対象外。
