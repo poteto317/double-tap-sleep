@@ -12,12 +12,14 @@ import android.view.OrientationEventListener
  */
 class DeviceTilt(private val context: Context) : OrientationEventListener(context) {
 
-    private var sensed = ORIENTATION_UNKNOWN
+    @Volatile private var sensed = ORIENTATION_UNKNOWN
 
     /** 自然な向きから時計回りに回した角度（0〜359）。平らに置いたときなど、センサーで決まらなければ画面の向きから求める。 */
     val degrees: Int
         get() {
-            if (sensed != ORIENTATION_UNKNOWN) return sensed
+            // 録画スレッドが読む間にも、センサーの値はメインスレッドで更新される。
+            val orientation = sensed
+            if (orientation != ORIENTATION_UNKNOWN) return orientation
             val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
             return deviceDegreesOf(display.rotation)
         }
