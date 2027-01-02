@@ -17,8 +17,13 @@ class ActionRunner(private val context: Context) {
     private val flashlight = Flashlight(context)
     private val autoRotate = AutoRotate(context)
 
-    fun run() {
+    val videoSelected: Boolean get() = store.action == DoubleTapAction.RECORD_VIDEO
+
+    fun run(videoTapConfirmed: Boolean) {
+        // 録画中に設定を変えたりユーザー補助を無効にしたりしても、次のダブルタップで止められる。
+        if (VideoService.stop()) return
         val action = store.action
+        if (action == DoubleTapAction.RECORD_VIDEO && !videoTapConfirmed) return
         Log.d(LOG_TAG, "double tap action=${action.key}")
         when (action) {
             DoubleTapAction.SLEEP -> global(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
@@ -27,6 +32,7 @@ class ActionRunner(private val context: Context) {
             DoubleTapAction.LAUNCH_APP -> launchApp()
             DoubleTapAction.CAMERA -> open(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
             DoubleTapAction.TAKE_PHOTO -> takePhoto()
+            DoubleTapAction.RECORD_VIDEO -> recordVideo()
             DoubleTapAction.ASSISTANT -> openTransparent(AssistActivity::class.java)
             DoubleTapAction.VOLUME_PANEL -> showVolumePanel()
             DoubleTapAction.AUTO_ROTATE -> toggleAutoRotate()
@@ -52,6 +58,12 @@ class ActionRunner(private val context: Context) {
     private fun takePhoto() {
         if (!CapturePermission.PHOTO.isGranted(context)) return show(R.string.need_photo_permission)
         openTransparent(PhotoActivity::class.java)
+    }
+
+    private fun recordVideo() {
+        if (!CapturePermission.VIDEO.isGranted(context)) return show(R.string.need_video_permission)
+        if (!LockAccessibilityService.isConnected) return show(R.string.need_accessibility)
+        VideoActivity.launch(context, ::tryOpenTransparent)
     }
 
     private fun openTransparent(activity: Class<out Activity>) {

@@ -14,6 +14,7 @@ enum class DoubleTapAction(val key: String, val label: Int) {
     LAUNCH_APP("launch_app", R.string.action_launch_app),
     CAMERA("camera", R.string.action_camera),
     TAKE_PHOTO("take_photo", R.string.action_take_photo),
+    RECORD_VIDEO("record_video", R.string.action_record_video),
     VOLUME_PANEL("volume_panel", R.string.action_volume_panel),
     SCREENSHOT("screenshot", R.string.action_screenshot),
     ;

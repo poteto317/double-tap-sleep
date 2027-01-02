@@ -20,6 +20,7 @@ class DoubleTapActionTest {
             DoubleTapAction.LAUNCH_APP to "launch_app",
             DoubleTapAction.CAMERA to "camera",
             DoubleTapAction.TAKE_PHOTO to "take_photo",
+            DoubleTapAction.RECORD_VIDEO to "record_video",
             DoubleTapAction.ASSISTANT to "assistant",
             DoubleTapAction.VOLUME_PANEL to "volume_panel",
             DoubleTapAction.AUTO_ROTATE to "auto_rotate",
@@ -39,6 +40,7 @@ class DoubleTapActionTest {
             DoubleTapAction.LAUNCH_APP,
             DoubleTapAction.CAMERA,
             DoubleTapAction.TAKE_PHOTO,
+            DoubleTapAction.RECORD_VIDEO,
             DoubleTapAction.VOLUME_PANEL,
             DoubleTapAction.SCREENSHOT,
         )

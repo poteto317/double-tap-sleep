@@ -57,11 +57,12 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
     // 続けて2回求めると後の要求をOSが捨てるため、まとめて1回で求める。
     private fun requestPermissions(action: DoubleTapAction) {
         val permissions = buildList {
-            // Android 13以上では、通知が許可されていないと、重ね表示を使えないときの短い文（トースト）をOSが表示しない。
+            // 録画中の通知に加え、重ね表示を使えないときの短い文（トースト）にも必要。
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 add(Manifest.permission.POST_NOTIFICATIONS)
             }
             if (action == DoubleTapAction.TAKE_PHOTO) addAll(CapturePermission.PHOTO.names)
+            if (action == DoubleTapAction.RECORD_VIDEO) addAll(CapturePermission.VIDEO.names)
         }
         if (permissions.isNotEmpty()) activity.requestPermissions(permissions.toTypedArray(), 0)
     }
