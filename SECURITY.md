@@ -8,5 +8,7 @@ This project is a personal Android app. Only the latest `main` is maintained.
 
 Please do **not** open a public issue for security reports that include secrets or exploit details.
 
-- Prefer GitHub Security Advisories for this repository, or
-- Contact the repository owner via GitHub.
+Report vulnerabilities privately through GitHub Security Advisories (Private Vulnerability Reporting):
+
+- Open the **Security** tab → **Report a vulnerability**, or
+- Go directly to https://github.com/poteto317/double-tap-sleep/security/advisories/new
