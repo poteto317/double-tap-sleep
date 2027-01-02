@@ -50,7 +50,7 @@ class ActionRunner(private val context: Context) {
     }
 
     private fun takePhoto() {
-        if (!PhotoPermission.isGranted(context)) return show(R.string.need_photo_permission)
+        if (!CapturePermission.PHOTO.isGranted(context)) return show(R.string.need_photo_permission)
         openTransparent(PhotoActivity::class.java)
     }
 

@@ -61,7 +61,7 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 add(Manifest.permission.POST_NOTIFICATIONS)
             }
-            if (action == DoubleTapAction.TAKE_PHOTO) addAll(PhotoPermission.names)
+            if (action == DoubleTapAction.TAKE_PHOTO) addAll(CapturePermission.PHOTO.names)
         }
         if (permissions.isNotEmpty()) activity.requestPermissions(permissions.toTypedArray(), 0)
     }
