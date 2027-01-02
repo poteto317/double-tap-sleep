@@ -51,14 +51,19 @@ class ActionPicker(private val activity: Activity, private val onChanged: () -> 
     private fun save(action: DoubleTapAction) {
         store.action = action
         onChanged()
-        requestNotifications()
+        requestPermissions(action)
     }
 
-    // Android 13以上では、通知が許可されていないと、重ね表示を使えないときの短い文（トースト）をOSが表示しない。
-    private fun requestNotifications() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+    // 続けて2回求めると後の要求をOSが捨てるため、まとめて1回で求める。
+    private fun requestPermissions(action: DoubleTapAction) {
+        val permissions = buildList {
+            // Android 13以上では、通知が許可されていないと、重ね表示を使えないときの短い文（トースト）をOSが表示しない。
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            if (action == DoubleTapAction.TAKE_PHOTO) addAll(PhotoPermission.names)
         }
+        if (permissions.isNotEmpty()) activity.requestPermissions(permissions.toTypedArray(), 0)
     }
 
     private fun requestWriteSettings() {
