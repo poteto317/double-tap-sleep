@@ -5,24 +5,33 @@
         android:name="android.software.live_wallpaper"
         android:required="true" />
 
-    <!-- カメラが無くても、写真の撮影のほかの動作は使える -->
+    <!-- カメラやマイクが無くても、撮影以外の動作は使える -->
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
     <uses-feature
         android:name="android.hardware.camera.autofocus"
         android:required="false" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
 
     <!-- 画面の自動回転の切り替えに使う -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
 
-    <!-- 重ね表示を使えないときに、短い文をトーストで表示するために使う。通知は出さない -->
+    <!-- 録画中の停止ボタンと、重ね表示を使えないときのトーストに使う -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- 「写真を撮影」だけに使う -->
+    <!-- 写真と動画の撮影に使う -->
     <uses-permission android:name="android.permission.CAMERA" />
 
-    <!-- Android 9 で、撮影した写真を保存するために使う -->
+    <!-- 動画の録音と、ホーム画面や他のアプリを操作しながら録画を続けるために使う -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+
+    <!-- Android 9 で、撮影した写真と動画を保存するために使う -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
@@ -66,6 +75,19 @@
             android:exported="false"
             android:taskAffinity=""
             android:theme="@style/TransparentTheme" />
+
+        <activity
+            android:name=".VideoActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/TransparentTheme" />
+
+        <service
+            android:name=".VideoService"
+            android:exported="false"
+            android:foregroundServiceType="camera|microphone" />
 
         <service
             android:name=".TapWallpaperService"
