@@ -6,15 +6,15 @@ package dev.doubletapsleep
  */
 enum class DoubleTapAction(val key: String, val label: Int) {
     SLEEP("sleep", R.string.action_sleep),
-    SCREENSHOT("screenshot", R.string.action_screenshot),
+    ASSISTANT("assistant", R.string.action_assistant),
+    // 値は名前と違うが、変えると保存済みの選択が失われる。
+    TETHERING("tether_settings", R.string.action_tethering),
+    AUTO_ROTATE("auto_rotate", R.string.action_auto_rotate),
     FLASHLIGHT("flashlight", R.string.action_flashlight),
     LAUNCH_APP("launch_app", R.string.action_launch_app),
     CAMERA("camera", R.string.action_camera),
-    ASSISTANT("assistant", R.string.action_assistant),
     VOLUME_PANEL("volume_panel", R.string.action_volume_panel),
-    AUTO_ROTATE("auto_rotate", R.string.action_auto_rotate),
-    // 値は名前と違うが、変えると保存済みの選択が失われる。
-    TETHERING("tether_settings", R.string.action_tethering),
+    SCREENSHOT("screenshot", R.string.action_screenshot),
     ;
 
     companion object {
