@@ -11,7 +11,7 @@ import android.os.SystemClock
  *
  * 一般のアプリに切り替え用のAPIは許可されていないため、設定アプリのテザリング画面を開き、
  * ユーザー補助でスイッチを押してからホームへ戻る。その間は [ScreenCover] で設定画面を隠す。
- * 画面を読み取るのは、この処理の間だけで、読み取りは [TetherScreen] が行う。
+ * 設定画面を読み取るのは、この処理の間だけで、読み取りは [TetherScreen] が行う。
  */
 class TetherSwitcher(private val service: AccessibilityService) {
 

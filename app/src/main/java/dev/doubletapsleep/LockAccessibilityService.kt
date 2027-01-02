@@ -6,15 +6,18 @@ import android.view.accessibility.AccessibilityEvent
 
 /**
  * 画面ロックなどOSが用意した操作と、テザリングの切り替えを行う。
- * イベントは購読しない。画面の内容は [TetherSwitcher] の処理中だけ読む。
+ * イベントは、画面が消えているかロック中の間に SystemUI の部品が押されたことだけを [LockScreenSleeper] が受け取る。
+ * 画面の内容は、[TetherSwitcher] の処理中と、ロック画面のダブルタップを確かめるときだけ読む。
  */
 class LockAccessibilityService : AccessibilityService() {
 
     private val message by lazy { MessageOverlay(this) }
     private val tether by lazy { TetherSwitcher(this) }
+    private val lockScreen by lazy { LockScreenSleeper(this) }
 
     override fun onServiceConnected() {
         instance = this
+        lockScreen.start()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
@@ -29,12 +32,15 @@ class LockAccessibilityService : AccessibilityService() {
 
     private fun disconnect() {
         if (instance != this) return
+        lockScreen.stop()
         message.hide()
         tether.cancel()
         instance = null
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        event?.let(lockScreen::onEvent)
+    }
 
     override fun onInterrupt() = Unit
 
