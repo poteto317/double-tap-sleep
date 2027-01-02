@@ -46,6 +46,14 @@ class DoubleTapDetectorTest {
     }
 
     @Test
+    fun resetKeepsTapsBeforeAndAfterAChangeSeparate() {
+        detector.onTap(500, 800, 1_000)
+        detector.reset()
+        assertFalse(detector.onTap(500, 800, 1_100))
+        assertTrue(detector.onTap(500, 800, 1_200))
+    }
+
+    @Test
     fun tripleTapFiresOnlyOnce() {
         detector.onTap(500, 800, 1_000)
         assertTrue(detector.onTap(500, 800, 1_100))

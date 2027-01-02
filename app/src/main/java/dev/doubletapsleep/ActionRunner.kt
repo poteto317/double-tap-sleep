@@ -11,13 +11,10 @@ import android.provider.Settings
 import android.util.Log
 
 /** 選ばれた動作を実行する。メインスレッドから呼ぶ。 */
-class ActionRunner(private val context: Context) {
+class ActionRunner(private val context: Context, private val store: ActionStore) {
 
-    private val store = ActionStore(context)
     private val flashlight = Flashlight(context)
     private val autoRotate = AutoRotate(context)
-
-    val videoSelected: Boolean get() = store.action == DoubleTapAction.RECORD_VIDEO
 
     fun run(videoTapConfirmed: Boolean, videoAtFirstTap: String?) {
         // 録画中に設定を変えたりユーザー補助を無効にしたりしても、次のダブルタップで止められる。
