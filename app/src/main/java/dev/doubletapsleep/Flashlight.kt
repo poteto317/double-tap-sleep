@@ -18,7 +18,8 @@ class Flashlight(context: Context) {
      * 点灯状態は登録直後のコールバックでしか分からないため、1回だけ受け取って反転する。
      */
     fun toggle(onUnavailable: () -> Unit) {
-        val target = findCamera() ?: return onUnavailable()
+        val target = manager.findBackCamera { it[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true }
+            ?: return onUnavailable()
         val callback = object : CameraManager.TorchCallback() {
             private var done = false
 
@@ -47,20 +48,5 @@ class Flashlight(context: Context) {
             }
         }
         manager.registerTorchCallback(callback, Handler(Looper.getMainLooper()))
-    }
-
-    private fun findCamera(): String? = try {
-        manager.cameraIdList.firstOrNull { id ->
-            val info = manager.getCameraCharacteristics(id)
-            info[CameraCharacteristics.FLASH_INFO_AVAILABLE] == true &&
-                info[CameraCharacteristics.LENS_FACING] == CameraCharacteristics.LENS_FACING_BACK
-        }
-    } catch (e: CameraAccessException) {
-        Log.w(LOG_TAG, "cannot read cameras", e)
-        null
-    } catch (e: IllegalArgumentException) {
-        // 調べている間にカメラが外れると、そのIDは使えない値として拒まれる。
-        Log.w(LOG_TAG, "cannot read cameras", e)
-        null
     }
 }
