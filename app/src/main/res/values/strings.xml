@@ -44,6 +44,11 @@
     <string name="photo_failed">撮影できませんでした</string>
     <string name="photo_save_failed">写真を保存できませんでした</string>
     <string name="need_photo_permission">ダブルタップスリープの権限の設定で、写真の撮影に必要な許可をしてください</string>
+    <string name="video_started">録画を始めました</string>
+    <string name="video_saved">動画を保存しました</string>
+    <string name="video_cut_short">録画が途中で止まりました。そこまでの動画を保存しました</string>
+    <string name="video_failed">録画できませんでした</string>
+    <string name="video_save_failed">動画を保存できませんでした</string>
     <string name="auto_rotate_on">自動回転: オン</string>
     <string name="auto_rotate_off">自動回転: オフ</string>
 </resources>
