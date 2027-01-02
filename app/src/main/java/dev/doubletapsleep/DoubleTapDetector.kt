@@ -1,5 +1,8 @@
 package dev.doubletapsleep
 
+/** ホーム画面とロック画面で共通の、2回のタップの間隔の上限。 */
+internal const val DOUBLE_TAP_TIMEOUT_MS = 300L
+
 /** 2回のタップがダブルタップかを、時刻と座標だけで判定する。 */
 class DoubleTapDetector(
     private val timeoutMs: Long,

@@ -159,7 +159,6 @@ class TapWallpaperService : WallpaperService() {
     }
 
     private companion object {
-        const val DOUBLE_TAP_TIMEOUT_MS = 300L
         val FALLBACK_COLOR = Color.rgb(27, 42, 65)
     }
 }
