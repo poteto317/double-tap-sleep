@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.os.Bundle
 import android.os.SystemClock
 import android.service.wallpaper.WallpaperService
+import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.ViewConfiguration
 
@@ -28,6 +29,7 @@ class TapWallpaperService : WallpaperService() {
             slopPx = ViewConfiguration.get(this@TapWallpaperService).scaledDoubleTapSlop,
         )
         private val runner = ActionRunner(this@TapWallpaperService)
+        private var videoTaps: VideoTapGuard? = null
         private val store = WallpaperImageStore(this@TapWallpaperService)
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         private var image: WallpaperImage? = null
@@ -43,7 +45,21 @@ class TapWallpaperService : WallpaperService() {
 
         @SuppressLint("ThreadConstraint")
         override fun onVisibilityChanged(visible: Boolean) {
+            videoTaps = if (visible && !isPreview && runner.videoSelected) {
+                VideoTapGuard(ViewConfiguration.get(this@TapWallpaperService).scaledTouchSlop)
+            } else {
+                null
+            }
+            setTouchEventsEnabled(videoTaps != null)
             if (visible && keyToLoad(surfaceHolder) != null) onSurfaceRedrawNeeded(surfaceHolder)
+        }
+
+        override fun onTouchEvent(event: MotionEvent) {
+            val taps = videoTaps ?: return
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> taps.onDown(event.rawX.toInt(), event.rawY.toInt(), event.eventTime)
+                MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> taps.reset()
+            }
         }
 
         /** 画像の明るさと色をOSへ伝える。ホームのアイコン名の文字色などに使われる。 */
@@ -58,10 +74,11 @@ class TapWallpaperService : WallpaperService() {
             extras: Bundle?,
             resultRequested: Boolean,
         ): Bundle? {
-            if (action == WallpaperManager.COMMAND_TAP && !isPreview &&
-                detector.onTap(x, y, SystemClock.uptimeMillis())
-            ) {
-                runner.run()
+            if (action == WallpaperManager.COMMAND_TAP && !isPreview) {
+                val now = SystemClock.uptimeMillis()
+                val paired = detector.onTap(x, y, now)
+                val confirmed = videoTaps?.onTap(x, y, now, paired) == true
+                if (paired) runner.run(videoTapConfirmed = confirmed)
             }
             return super.onCommand(action, x, y, z, extras, resultRequested)
         }

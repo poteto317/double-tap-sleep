@@ -23,6 +23,7 @@
     <string name="action_launch_app">アプリを起動</string>
     <string name="action_camera">カメラを起動</string>
     <string name="action_take_photo">写真を撮影</string>
+    <string name="action_record_video">動画の撮影を開始/停止</string>
     <string name="action_assistant">Gemini / Google アシスタントを起動</string>
     <string name="action_volume_panel">音量パネルを表示</string>
     <string name="action_auto_rotate">画面の自動回転のオン/オフ</string>
@@ -44,6 +45,7 @@
     <string name="photo_failed">撮影できませんでした</string>
     <string name="photo_save_failed">写真を保存できませんでした</string>
     <string name="need_photo_permission">ダブルタップスリープの権限の設定で、写真の撮影に必要な許可をしてください</string>
+    <string name="need_video_permission">ダブルタップスリープの権限の設定で、動画の撮影に必要な許可をしてください</string>
     <string name="video_recording">録画中</string>
     <string name="video_notification">タップして停止（背面カメラとマイクを使用中）</string>
     <string name="video_stop">停止</string>
