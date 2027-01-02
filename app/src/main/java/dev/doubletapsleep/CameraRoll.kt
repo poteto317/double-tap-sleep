@@ -9,6 +9,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.provider.MediaStore.MediaColumns
 import android.util.Log
+import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -51,7 +52,9 @@ class CameraRoll(private val context: Context) {
         val path = resolver.query(uri, arrayOf(MediaColumns.DATA), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
         }
-        if (path != null) MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
+        // Android 9 の共有ストレージでは、書き込み中にも他のアプリが登録やファイルを消せる。
+        if (path == null || !File(path).isFile) throw IOException("capture no longer exists")
+        MediaScannerConnection.scanFile(context, arrayOf(path), null, null)
     }
 
     fun discard(uri: Uri) {
