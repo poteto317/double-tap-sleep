@@ -15,6 +15,7 @@ internal class VideoRequests(private val now: () -> Long) {
 
     private var pending: Pending? = null
     private var active: Active? = null
+    val currentId: String? get() = pending?.id ?: active?.id
 
     fun reserve(failed: () -> Unit): String {
         check(pending == null && active == null)
@@ -60,8 +61,15 @@ internal class VideoRequests(private val now: () -> Long) {
         request.failed()
     }
 
+    /** 1回目に録画があれば、2回目までに保存が完了しても、次の動作には使わない。 */
+    fun stopOnDoubleTap(firstId: String?): Boolean {
+        if (firstId == null) return stop()
+        stop(firstId)
+        return true
+    }
+
     /** 保存中の再操作も受け取り、次の動作に流さない。 */
-    fun stop(id: String? = pending?.id ?: active?.id): Boolean {
+    fun stop(id: String? = currentId): Boolean {
         if (id == null) return false
         if (pending?.id == id) {
             cancel(id)

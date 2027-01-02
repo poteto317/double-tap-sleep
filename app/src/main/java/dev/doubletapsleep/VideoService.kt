@@ -92,7 +92,5 @@ class VideoService : Service() {
             Log.w(LOG_TAG, "cannot launch video service", e)
             false
         }
-
-        fun stop(): Boolean = requests.stop()
     }
 }
