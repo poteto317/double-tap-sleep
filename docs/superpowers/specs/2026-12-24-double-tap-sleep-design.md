@@ -41,7 +41,7 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 
 | 部品 | 役割 | 依存先 |
 |---|---|---|
-| `TapWallpaperService` | 画像を表示し、その色をOSへ伝え、タップ通知を判定へ渡す。録画の開始時にはタッチ情報も照合する | `DoubleTapDetector`、`VideoTapGuard`、`ActionRunner`、`WallpaperImageStore`、`centerCrop` |
+| `TapWallpaperService` | 画像を表示し、その色をOSへ伝え、タップ通知を判定へ渡す。表示中の動作の変更を監視し、録画の開始時にはタッチ情報も照合する | `DoubleTapDetector`、`VideoTapGuard`、`VideoService.requests`、`ActionStore`、`ActionRunner`、`WallpaperImageStore`、`centerCrop` |
 | `DoubleTapDetector` | 時刻と座標からダブルタップを判定する | なし（単体テスト可能） |
 | `VideoTapGuard` | タップ通知のそれぞれが異なるタッチに対応することを確認する | なし（単体テスト可能） |
 | `decodeSize` | 画面を覆うのに足りる、画像の展開後の大きさを計算する | `centerCrop`（単体テスト可能） |
@@ -75,7 +75,7 @@ Galaxyの「ホーム画面の空いている場所を2回タップすると画�
 | 部品 | 役割 |
 |---|---|
 | `DoubleTapAction` | 選べる動作の一覧と、保存に使う値 |
-| `ActionStore` | 選んだ動作と、起動するアプリの保存 |
+| `ActionStore` | 選んだ動作と、起動するアプリの保存、動作の変更の通知 |
 | `ActionRunner` | 動作の実行 |
 | `Flashlight` | ライトの切り替え |
 | `AutoRotate` | 自動回転の切り替え |

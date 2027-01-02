@@ -28,7 +28,9 @@ class TapWallpaperService : WallpaperService() {
             timeoutMs = DOUBLE_TAP_TIMEOUT_MS,
             slopPx = ViewConfiguration.get(this@TapWallpaperService).scaledDoubleTapSlop,
         )
-        private val runner = ActionRunner(this@TapWallpaperService)
+        private val actions = ActionStore(this@TapWallpaperService)
+        private val runner = ActionRunner(this@TapWallpaperService, actions)
+        private var stopObserving: (() -> Unit)? = null
         private var videoAtFirstTap: String? = null
         private var videoTaps: VideoTapGuard? = null
         private val store = WallpaperImageStore(this@TapWallpaperService)
@@ -46,13 +48,38 @@ class TapWallpaperService : WallpaperService() {
 
         @SuppressLint("ThreadConstraint")
         override fun onVisibilityChanged(visible: Boolean) {
-            videoTaps = if (visible && !isPreview && runner.videoSelected) {
+            if (visible && !isPreview) {
+                if (stopObserving == null) stopObserving = actions.observeAction(::updateVideoTouches)
+                updateVideoTouches()
+            } else {
+                stopObservingAction()
+            }
+            if (visible && keyToLoad(surfaceHolder) != null) onSurfaceRedrawNeeded(surfaceHolder)
+        }
+
+        override fun onDestroy() {
+            stopObservingAction()
+            super.onDestroy()
+        }
+
+        private fun stopObservingAction() {
+            stopObserving?.invoke()
+            stopObserving = null
+            updateVideoTouches()
+        }
+
+        private fun updateVideoTouches() {
+            val enabled = stopObserving != null && actions.action == DoubleTapAction.RECORD_VIDEO
+            if (enabled == (videoTaps != null)) return
+            // 別画面で設定を変えた場合も、変更前のタップを次の動作に使わない。
+            detector.reset()
+            videoAtFirstTap = null
+            videoTaps = if (enabled) {
                 VideoTapGuard(ViewConfiguration.get(this@TapWallpaperService).scaledTouchSlop)
             } else {
                 null
             }
-            setTouchEventsEnabled(videoTaps != null)
-            if (visible && keyToLoad(surfaceHolder) != null) onSurfaceRedrawNeeded(surfaceHolder)
+            setTouchEventsEnabled(enabled)
         }
 
         override fun onTouchEvent(event: MotionEvent) {

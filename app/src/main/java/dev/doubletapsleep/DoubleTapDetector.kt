@@ -9,6 +9,10 @@ class DoubleTapDetector(
 
     private var previous: Tap? = null
 
+    fun reset() {
+        previous = null
+    }
+
     /** 今回のタップでダブルタップが成立したら true。成立後は状態を初期化する。 */
     fun onTap(x: Int, y: Int, timeMs: Long): Boolean {
         val first = previous
